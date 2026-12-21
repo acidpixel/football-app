@@ -501,8 +501,8 @@ async function loadMatches() {
     do {
       const url = new URL(API);
       url.searchParams.set("sport", "football");
-      url.searchParams.set("page", String(page));
-      url.searchParams.set("limit", "100");
+      // Use the API's default page size. The first page needs only the sport.
+      if (page > 1) url.searchParams.set("page", String(page));
 
       const response = await fetch(url, {
         cache: "no-store"
