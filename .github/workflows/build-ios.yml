@@ -1,0 +1,181 @@
+
+name: Build Matchday iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null; then
+            brew install xcodegen
+          fi
+
+      - name: Create native iOS app
+        run: |
+          mkdir -p Native/Sources
+
+          cat > Native/Sources/MatchdayApp.swift <<'SWIFT'
+          import SwiftUI
+          import WebKit
+          import UIKit
+
+          @main
+          struct MatchdayApp: App {
+              var body: some Scene {
+                  WindowGroup {
+                      MatchdayWebView()
+                          .background(
+                              Color(
+                                  red: 9.0/255,
+                                  green: 13.0/255,
+                                  blue: 20.0/255
+                              ).ignoresSafeArea()
+                          )
+                          .preferredColorScheme(.dark)
+                  }
+              }
+          }
+
+          struct MatchdayWebView: UIViewRepresentable {
+              func makeUIView(
+                  context: Context
+              ) -> WKWebView {
+                  let config = WKWebViewConfiguration()
+                  config.allowsInlineMediaPlayback = true
+                  config.allowsPictureInPictureMediaPlayback = true
+
+                  let webView = WKWebView(
+                      frame: .zero,
+                      configuration: config
+                  )
+
+                  webView.isOpaque = false
+                  webView.backgroundColor = UIColor(
+                      red: 9.0/255,
+                      green: 13.0/255,
+                      blue: 20.0/255,
+                      alpha: 1
+                  )
+
+                  if let url = URL(
+                      string: "https://acidpixel.github.io/football-app/"
+                  ) {
+                      webView.load(URLRequest(
+                          url: url,
+                          cachePolicy: .reloadIgnoringLocalCacheData
+                      ))
+                  }
+
+                  return webView
+              }
+
+              func updateUIView(
+                  _ uiView: WKWebView,
+                  context: Context
+              ) {}
+          }
+          SWIFT
+
+          cat > Native/project.yml <<'YAML'
+          name: Matchday
+          options:
+            deploymentTarget:
+              iOS: "15.0"
+          targets:
+            Matchday:
+              type: application
+              platform: iOS
+              sources:
+                - Sources
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.acidpixel.matchday
+                  GENERATE_INFOPLIST_FILE: YES
+                  INFOPLIST_KEY_CFBundleDisplayName: Matchday
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+                  MARKETING_VERSION: "1.0"
+                  CURRENT_PROJECT_VERSION: "1"
+                  SWIFT_VERSION: "5.0"
+                  TARGETED_DEVICE_FAMILY: "1"
+                  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+          YAML
+
+      - name: Add Matchday icon
+        run: |
+          ASSETS="Native/Sources/Assets.xcassets"
+          mkdir -p "$ASSETS/AppIcon.appiconset"
+
+          echo '{"info":{"author":"xcode","version":1}}' > "$ASSETS/Contents.json"
+
+          ICON=$(find . -maxdepth 1 -type f -iname 'icon*.png*' | head -n 1)
+
+          test -n "$ICON"
+
+          sips -s format png -z 1024 1024 "$ICON" \
+            --out "$ASSETS/AppIcon.appiconset/icon.png"
+
+          cat > "$ASSETS/AppIcon.appiconset/Contents.json" <<'JSON'
+          {
+            "images": [
+              {
+                "filename": "icon.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          JSON
+
+      - name: Compile Matchday
+        run: |
+          cd Native
+          xcodegen generate
+
+          xcodebuild \
+            -project Matchday.xcodeproj \
+            -scheme Matchday \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+
+          cp -R Native/build/Build/Products/Release-iphoneos/Matchday.app Payload/
+
+          zip -qry Matchday.ipa Payload
+
+      - name: Upload Matchday IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Matchday-iOS
+          path: Matchday.ipa
+          if-no-files-found: error
