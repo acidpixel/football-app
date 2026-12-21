@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090D14">
+<title>Matchday</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090D14;
+  --card:#141C29;
+  --muted:#8793A5;
+  --accent:#55A6FF;
+  --border:#273244;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:#F5F7FB;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  padding:24px 20px 18px;
+  background:#101722;
+  border-bottom:1px solid var(--border);
+}
+.brand {font-size:25px;font-weight:850;letter-spacing:-1px}
+.brand span {color:var(--accent)}
+.subtitle {color:var(--muted);font-size:12px;margin-top:5px}
+main {padding:20px;max-width:650px;margin:auto}
+.section-title {font-size:21px;font-weight:750;margin-bottom:5px}
+.date-label {color:var(--muted);font-size:13px;margin-bottom:20px}
+.filters {display:flex;gap:9px;overflow-x:auto;margin-bottom:22px}
+.filter {
+  border:1px solid var(--border);
+  background:var(--card);
+  color:white;
+  border-radius:20px;
+  padding:9px 16px;
+  white-space:nowrap;
+}
+.filter.active {background:#214875;border-color:var(--accent)}
+.league {
+  font-size:12px;
+  font-weight:750;
+  color:#9DB5D6;
+  letter-spacing:.8px;
+  margin:23px 0 10px;
+}
+.match {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.15s;
+}
+.match:active {transform:scale(.985)}
+.match-top {display:flex;justify-content:space-between;align-items:center}
+.status {font-size:10px;color:#78B9FF;font-weight:750}
+.teams {
+  display:grid;
+  grid-template-columns:1fr 65px 1fr;
+  align-items:center;
+  text-align:center;
+  margin:19px 0;
+}
+.team img {width:48px;height:48px;object-fit:contain;margin-bottom:8px}
+.team-name {font-size:13px;font-weight:650}
+.kickoff {font-size:17px;font-weight:800}
+.vs {font-size:10px;color:var(--muted);margin-top:5px}
+.watch {
+  background:#214D7E;
+  color:white;
+  text-align:center;
+  border-radius:10px;
+  padding:12px;
+  font-size:13px;
+  font-weight:750;
+}
+.empty {color:var(--muted);text-align:center;padding:35px 10px}
+footer {text-align:center;color:#667286;font-size:11px;padding:30px}
+#player {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#05080D;
+  overflow-y:auto;
+}
+.player-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px;
+}
+.back {
+  background:#1A2637;
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:11px 16px;
+}
+.player-title {font-weight:750}
+.video {
+  width:100%;
+  aspect-ratio:16/9;
+  background:black;
+  border:0;
+}
+.player-info {padding:20px}
+.player-info h2 {font-size:21px}
+.player-info p {color:var(--muted);font-size:13px;line-height:1.5}
+.external {
+  display:block;
+  text-decoration:none;
+  color:white;
+  background:#214D7E;
+  padding:14px;
+  border-radius:10px;
+  text-align:center;
+  margin-top:18px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">MATCH<span>DAY</span> ⚽</div>
+  <div class="subtitle">YOUR FOOTBALL. YOUR MATCHES.</div>
+</header>
+
+<main>
+  <div class="section-title">Fixtures</div>
+  <div class="date-label" id="today"></div>
+
+  <div class="filters">
+    <button class="filter active" onclick="filterMatches('all',this)">All matches</button>
+    <button class="filter" onclick="filterMatches('Premier League',this)">Premier League</button>
+    <button class="filter" onclick="filterMatches('LaLiga',this)">LaLiga</button>
+  </div>
+
+  <div id="matches"></div>
+</main>
+
+<footer>Matchday · Football fixtures</footer>
+
+<div id="player">
+  <div class="player-header">
+    <button class="back" onclick="closePlayer()">← Back</button>
+    <div class="player-title">MATCHDAY PLAYER</div>
+    <div></div>
+  </div>
+  <iframe id="video" class="video"
+    allow="autoplay; fullscreen; picture-in-picture"
+    allowfullscreen
+    referrerpolicy="strict-origin-when-cross-origin">
+  </iframe>
+  <div class="player-info">
+    <h2 id="player-name"></h2>
+    <p id="player-status"></p>
+    <a id="external" class="external" target="_blank" rel="noopener">
+      Open Sportsbite watch page ↗
+    </a>
+  </div>
+</div>
+
+<script>
+const events = [
+{
+ title:"Chelsea vs. Aston Villa",
+ league:"Premier League",
+ date:"2026-12-21",
+ time:"20:00:00",
+ home:"Chelsea",
+ away:"Aston Villa",
+ homeLogo:"https://sportsbite.org/img/c/de0c117e577e089cb2a23ef33d16e6ed12ef3452.webp",
+ awayLogo:"https://sportsbite.org/img/c/dd9d6235960a9eed4307b7f12f344c99dc6368d6.webp",
+ embed:"https://embed.sportsbite.org/schedule-embed/embed/evt-5bfff3dc75cae351acd4e425",
+ watch:"https://sportsbite.org/watch/chelsea-vs-aston-villa"
+},
+{
+ title:"Athletic Club vs. Real Betis",
+ league:"LaLiga",
+ date:"2026-12-21",
+ time:"20:00:00",
+ home:"Athletic Club",
+ away:"Real Betis",
+ homeLogo:"https://sportsbite.org/img/c/810acba68d308da2b34d40e30d529e5ba12458db.webp",
+ awayLogo:"https://sportsbite.org/img/c/7524daa2b1fe6eadac9638b7ad0dad01cdd03250.webp",
+ embed:"https://embed.sportsbite.org/schedule-embed/embed/evt-f277acff4d92da0ec4b7920f",
+ watch:"https://sportsbite.org/watch/athletic-club-vs-real-betis"
+},
+{
+ title:"Aston Villa vs. Leeds United",
+ league:"Premier League",
+ date:"2026-12-26",
+ time:"12:30:00",
+ home:"Aston Villa",
+ away:"Leeds United",
+ homeLogo:"https://sportsbite.org/img/c/dd9d6235960a9eed4307b7f12f344c99dc6368d6.webp",
+ awayLogo:"https://sportsbite.org/img/c/5abc49accc78325c7fda12048980c4f1b39cc575.webp",
+ embed:"https://embed.sportsbite.org/schedule-embed/embed/evt-a0cf23c230be3dfc00c96c80",
+ watch:"https://sportsbite.org/watch/aston-villa-vs-leeds-united"
+},
+{
+ title:"Fulham vs. Brighton",
+ league:"Premier League",
+ date:"2026-12-26",
+ time:"15:00:00",
+ home:"Fulham",
+ away:"Brighton & Hove Albion",
+ homeLogo:"https://sportsbite.org/img/c/dc6e13ec8f4fcb58b81d2f4c489f956c899d5911.webp",
+ awayLogo:"https://sportsbite.org/img/c/719f87ec52b96ea94efeac233e116372e9df4d63.webp",
+ embed:"https://embed.sportsbite.org/schedule-embed/embed/evt-4545a1c171d8e87d6d8ff41c",
+ watch:"https://sportsbite.org/watch/fulham-vs-brighton-hove-albion"
+},
+{
+ title:"Tottenham vs. Bournemouth",
+ league:"Premier League",
+ date:"2026-12-26",
+ time:"15:00:00",
+ home:"Tottenham Hotspur",
+ away:"AFC Bournemouth",
+ homeLogo:"https://sportsbite.org/img/c/92114ab87e6b7b2320273b5ca549f7b8f3fe31b0.webp",
+ awayLogo:"https://sportsbite.org/img/c/330f0ebfa7093bb20cfb9d0c3da6b6142c1e9656.webp",
+ embed:"https://embed.sportsbite.org/schedule-embed/embed/evt-8d8679232eb96cd18fdde872",
+ watch:"https://sportsbite.org/watch/tottenham-hotspur-vs-afc-bournemouth"
+}
+];
+
+let currentFilter = "all";
+
+function localTime(date,time) {
+  const d = new Date(date+"T"+time+"Z");
+  return d.toLocaleTimeString([],{
+    hour:"2-digit",minute:"2-digit"
+  });
+}
+
+function renderMatches() {
+  const container = document.getElementById("matches");
+  container.innerHTML = "";
+
+  const filtered = events.filter(e =>
+    currentFilter === "all" || e.league === currentFilter
+  ).sort((a,b) =>
+    new Date(a.date+"T"+a.time+"Z") -
+    new Date(b.date+"T"+b.time+"Z")
+  );
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty">No matches found.</div>';
+    return;
+  }
+
+  let lastLeague = "";
+
+  filtered.forEach(e => {
+    if (e.league !== lastLeague) {
+      container.innerHTML +=
+        `<div class="league">${e.league.toUpperCase()}</div>`;
+      lastLeague = e.league;
+    }
+
+    const card = document.createElement("div");
+    card.className = "match";
+    card.innerHTML = `
+      <div class="match-top">
+        <span class="league" style="margin:0">${e.date}</span>
+        <span class="status">UPCOMING</span>
+      </div>
+      <div class="teams">
+        <div class="team">
+          <img src="${e.homeLogo}" alt="">
+          <div class="team-name">${e.home}</div>
+        </div>
+        <div>
+          <div class="kickoff">${localTime(e.date,e.time)}</div>
+          <div class="vs">VS</div>
+        </div>
+        <div class="team">
+          <img src="${e.awayLogo}" alt="">
+          <div class="team-name">${e.away}</div>
+        </div>
+      </div>
+      <div class="watch">▶ WATCH MATCH</div>
+    `;
+    card.onclick = () => openPlayer(e);
+    container.appendChild(card);
+  });
+}
+
+function filterMatches(filter,button) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter").forEach(b =>
+    b.classList.remove("active")
+  );
+  button.classList.add("active");
+  renderMatches();
+}
+
+function openPlayer(match) {
+  document.getElementById("player").style.display = "block";
+  document.getElementById("player-name").textContent = match.title;
+  document.getElementById("player-status").textContent =
+    "The Sportsbite embedded player is loading. If no stream is available, the player may remain unavailable.";
+  document.getElementById("external").href = match.watch;
+  document.getElementById("video").src = match.embed;
+  document.body.style.overflow = "hidden";
+}
+
+function closePlayer() {
+  document.getElementById("player").style.display = "none";
+  document.getElementById("video").src = "";
+  document.body.style.overflow = "";
+}
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString(undefined,{
+    weekday:"long",year:"numeric",month:"long",day:"numeric"
+  });
+
+renderMatches();
+</script>
+</body>
+</html>
