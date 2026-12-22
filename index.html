@@ -431,96 +431,110 @@ header { display:flex; align-items:center; gap:10px; justify-content:space-betwe
 @keyframes predictionIn { from { opacity:0; } to { opacity:1; } }
 @media(prefers-reduced-motion:reduce) { .prediction-fade-out,.prediction-fade-in { animation:none; } }
 .future-note { color:var(--muted);font-size:11px;line-height:1.5;margin:10px 0 3px; }
+/* Keep the same crest and flag; their shared button is the language switch. */
+.language-toggle { background:transparent; border:1px solid transparent; border-radius:9px; padding:4px 5px; min-height:44px; justify-content:center; }
+.language-toggle[aria-pressed="true"] { background:#75304b55; border-color:var(--accent); }
+.language-toggle.corner-symbols { padding:3px 5px; min-height:44px; }
+.language-toggle.calendar-language { min-height:44px; flex-shrink:0; }
+.calendar-top h2 { flex:1 1 auto; }
+html[lang="es"] .calendar-fixture.match-available .fixture-time::after { content:"Detalles"; }
+html[lang="es"] .match-page-nav .filter { white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
+html[lang="es"] .league-table th:nth-child(n+3) { font-size:9px; }
+html[lang="es"] #pullIndicator, html[lang="es"] .pull-control { text-align:center; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="brand">Juan’s <span>Soccer App</span></div>
-  <div class="header-symbols">
-    <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" onerror="this.hidden=true">
-    <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" onerror="this.hidden=true">
-  </div>
+  <button type="button" class="header-symbols language-toggle" aria-label="Switch to Spanish" aria-pressed="false" title="Cambiar a español">
+    <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" data-i18n-alt="FC Barcelona crest" onerror="this.hidden=true">
+    <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" data-i18n-alt="Venezuela flag" onerror="this.hidden=true">
+  </button>
 </header>
 
 <main id="fixtureMain">
   <div id="pullIndicator" aria-live="off" aria-hidden="true">
-    <span class="pull-ring"></span><span id="pullLabel">Pull to refresh</span>
+    <span class="pull-ring"></span><span id="pullLabel" data-i18n="Pull to refresh">Pull to refresh</span>
   </div>
-  <button class="season-button" id="openCalendar" aria-label="Open Season Calendar">
-    <span class="calendar-symbol" aria-hidden="true"></span><span class="button-caption">Season Calendar</span><span class="chevron" aria-hidden="true">›</span>
+  <button class="season-button" id="openCalendar" aria-label="Open Season Calendar" data-i18n-aria-label="Open Season Calendar">
+    <span class="calendar-symbol" aria-hidden="true"></span><span class="button-caption" data-i18n="Season Calendar">Season Calendar</span><span class="chevron" aria-hidden="true">›</span>
   </button>
-  <button class="sr-only" id="refresh" aria-label="Refresh fixtures">Refresh fixtures</button>
-  <div id="updated" role="status" aria-live="polite">Loading fixtures...</div>
+  <button class="sr-only" id="refresh" aria-label="Refresh fixtures" data-i18n-aria-label="Refresh fixtures" data-i18n="Refresh fixtures">Refresh fixtures</button>
+  <div id="updated" role="status" aria-live="polite" data-i18n="Loading fixtures...">Loading fixtures...</div>
   <div class="filters" id="filters"></div>
-  <section id="standings" class="standings-card" hidden aria-label="La Liga standings"></section>
+  <section id="standings" class="standings-card" hidden aria-label="La Liga standings" data-i18n-aria-label="La Liga standings"></section>
   <div id="matches"></div>
 </main>
 
-<footer>Juan’s Soccer App · Schedule data by Sportsbite</footer>
+<footer data-i18n="Juan’s Soccer App · Schedule data by Sportsbite">Juan’s Soccer App · Schedule data by Sportsbite</footer>
 
 <main id="seasonCalendar" hidden aria-labelledby="calendarTitle">
-  <div id="calendarPull" class="pull-control" aria-hidden="true"><span class="pull-ring"></span><span>Pull to refresh</span></div>
-  <button class="sr-only" id="calendarRefresh">Refresh season calendar</button>
+  <div id="calendarPull" class="pull-control" aria-hidden="true"><span class="pull-ring"></span><span data-i18n="Pull to refresh">Pull to refresh</span></div>
+  <button class="sr-only" id="calendarRefresh" data-i18n="Refresh season calendar">Refresh season calendar</button>
   <div class="calendar-top">
-    <button class="back" id="calendarBack" aria-label="Back to match feed">‹ Back</button>
-    <h2 id="calendarTitle" tabindex="-1">Season Calendar</h2>
+    <button class="back" id="calendarBack" aria-label="Back to match feed" data-i18n-aria-label="Back to match feed" data-i18n="‹ Back">‹ Back</button>
+    <h2 id="calendarTitle" tabindex="-1" data-i18n="Season Calendar">Season Calendar</h2>
+    <button type="button" class="header-symbols language-toggle corner-symbols calendar-language" aria-label="Switch to Spanish" aria-pressed="false" title="Cambiar a español">
+          <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" data-i18n-alt="FC Barcelona crest" onerror="this.hidden=true">
+          <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" data-i18n-alt="Venezuela flag" onerror="this.hidden=true">
+        </button>
   </div>
-  <div class="filters" id="calendarFilters" aria-label="Calendar competitions"></div>
+  <div class="filters" id="calendarFilters" aria-label="Calendar competitions" data-i18n-aria-label="Calendar competitions"></div>
   <div class="calendar-nav">
-    <button id="calendarPrev" aria-label="Previous month">‹</button>
+    <button id="calendarPrev" aria-label="Previous month" data-i18n-aria-label="Previous month">‹</button>
     <h3 id="calendarMonth" aria-live="polite"></h3>
-    <button id="calendarNext" aria-label="Next month">›</button>
+    <button id="calendarNext" aria-label="Next month" data-i18n-aria-label="Next month">›</button>
   </div>
-  <div class="calendar-grid" id="calendarGrid" aria-label="Month calendar"></div>
+  <div class="calendar-grid" id="calendarGrid" aria-label="Month calendar" data-i18n-aria-label="Month calendar"></div>
   <div class="calendar-toolbar">
     <h3 id="calendarDayTitle"></h3>
-    <button id="calendarMode" class="calendar-toggle" aria-pressed="false">All month</button>
+    <button id="calendarMode" class="calendar-toggle" aria-pressed="false" data-i18n="All month">All month</button>
   </div>
   <div id="calendarStatus" class="calendar-status" role="status" aria-live="polite" hidden></div>
   <div id="calendarAgenda"></div>
-  <p class="calendar-coverage" id="calendarCoverage">Only published fixtures are shown. Some dates and times may change. MLS and national-team coverage may be incomplete; near-term matches are included from the match feed.</p>
-  <div class="calendar-source">Season schedules: InMyCal (inmycal.com) · OpenFootball fallback · Match feed: Sportsbite</div>
+  <p class="calendar-coverage" id="calendarCoverage" data-i18n="Only published fixtures are shown. Some dates and times may change. MLS and national-team coverage may be incomplete; near-term matches are included from the match feed.">Only published fixtures are shown. Some dates and times may change. MLS and national-team coverage may be incomplete; near-term matches are included from the match feed.</p>
+  <div class="calendar-source" data-i18n="Season schedules: InMyCal (inmycal.com) · OpenFootball fallback · Match feed: Sportsbite">Season schedules: InMyCal (inmycal.com) · OpenFootball fallback · Match feed: Sportsbite</div>
 </main>
 
 
-<div id="player" role="dialog" aria-modal="true" aria-label="Match details">
+<div id="player" role="dialog" aria-modal="true" aria-label="Match details" data-i18n-aria-label="Match details">
   <div class="player-content">
     <div class="player-header">
-      <button class="back" id="back" aria-label="Back to fixtures">‹ Back</button>
+      <button class="back" id="back" aria-label="Back to fixtures" data-i18n-aria-label="Back to fixtures" data-i18n="‹ Back">‹ Back</button>
       <div class="corner-brand">
         <strong>Juan’s Soccer App</strong>
-        <div class="header-symbols corner-symbols">
-          <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" onerror="this.hidden=true">
-          <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" onerror="this.hidden=true">
-        </div>
+        <button type="button" class="header-symbols language-toggle corner-symbols" aria-label="Switch to Spanish" aria-pressed="false" title="Cambiar a español">
+          <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" data-i18n-alt="FC Barcelona crest" onerror="this.hidden=true">
+          <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" data-i18n-alt="Venezuela flag" onerror="this.hidden=true">
+        </button>
       </div>
     </div>
-    <div id="matchPull" class="pull-control" aria-hidden="true"><span class="pull-ring"></span><span>Pull to refresh</span></div>
+    <div id="matchPull" class="pull-control" aria-hidden="true"><span class="pull-ring"></span><span data-i18n="Pull to refresh">Pull to refresh</span></div>
     <div class="video-shell" id="videoShell">
-      <div class="video-placeholder" id="videoPlaceholder"><strong>Match player</strong><span id="videoPlaceholderText">Checking availability…</span></div>
-      <iframe id="video" class="video" hidden title="Match player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-      <button id="exitFullscreen" hidden aria-label="Exit full screen">Exit full screen</button>
+      <div class="video-placeholder" id="videoPlaceholder"><strong data-i18n="Match player">Match player</strong><span id="videoPlaceholderText" data-i18n="Checking availability…">Checking availability…</span></div>
+      <iframe id="video" class="video" hidden title="Match player" data-i18n-title="Match player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <button id="exitFullscreen" hidden aria-label="Exit full screen" data-i18n-aria-label="Exit full screen" data-i18n="Exit full screen">Exit full screen</button>
     </div>
     <div class="player-info">
       <h2 id="playerName"></h2>
       <p id="matchContext"></p>
 
       <div class="player-actions">
-        <button class="refresh" id="fullscreenPlayer" hidden>Full screen</button>
-        <button class="refresh" id="reloadPlayer">Reload player</button>
-        <button class="sr-only" id="refreshMatchFacts">Refresh match facts</button>
+        <button class="refresh" id="fullscreenPlayer" hidden data-i18n="Full screen">Full screen</button>
+        <button class="refresh" id="reloadPlayer" data-i18n="Reload player">Reload player</button>
+        <button class="sr-only" id="refreshMatchFacts" data-i18n="Refresh match facts">Refresh match facts</button>
       </div>
     </div>
     <div class="facts" id="matchFacts">
-      <div class="match-page-nav" id="matchPageNav" role="tablist" aria-label="Match details pages">
-        <button id="matchTab0" class="filter active" role="tab" aria-selected="true" aria-controls="matchPanel0">Score</button>
-        <button id="matchTab1" class="filter" role="tab" aria-selected="false" aria-controls="matchPanel1" tabindex="-1">Timeline</button>
-        <button id="matchTab2" class="filter" role="tab" aria-selected="false" aria-controls="matchPanel2" tabindex="-1">Lineups</button>
-        <button id="matchTab3" class="filter" role="tab" aria-selected="false" aria-controls="matchPanel3" tabindex="-1">Odds</button>
+      <div class="match-page-nav" id="matchPageNav" role="tablist" aria-label="Match details pages" data-i18n-aria-label="Match details pages">
+        <button id="matchTab0" class="filter active" role="tab" aria-selected="true" aria-controls="matchPanel0" data-i18n="Score">Score</button>
+        <button id="matchTab1" class="filter" role="tab" aria-selected="false" aria-controls="matchPanel1" tabindex="-1" data-i18n="Timeline">Timeline</button>
+        <button id="matchTab2" class="filter" role="tab" aria-selected="false" aria-controls="matchPanel2" tabindex="-1" data-i18n="Lineups">Lineups</button>
+        <button id="matchTab3" class="filter" role="tab" aria-selected="false" aria-controls="matchPanel3" tabindex="-1" data-i18n="Odds">Odds</button>
       </div>
       <div id="matchPanel0" class="match-page" role="tabpanel" aria-labelledby="matchTab0">
-        <section class="fact-section"><h3>Score &amp; status</h3><div class="fact-body" id="factScore"></div></section>
+        <section class="fact-section"><h3 data-i18n="Score &amp; status">Score &amp; status</h3><div class="fact-body" id="factScore"></div></section>
       </div>
       <div id="matchPanel1" class="match-page" role="tabpanel" aria-labelledby="matchTab1" hidden></div>
       <div id="matchPanel2" class="match-page" role="tabpanel" aria-labelledby="matchTab2" hidden></div>
@@ -531,6 +545,390 @@ header { display:flex; align-items:center; gap:10px; justify-content:space-betwe
 </div>
 
 <script>
+// Locale state is independent of all data and selection keys.
+const LANGUAGE_STORAGE="juan.soccer.language.v1";
+let language="en";
+try { if(localStorage.getItem(LANGUAGE_STORAGE)==="es")language="es"; } catch {}
+const SPANISH = {
+  "Live": "En vivo",
+  "LIVE": "EN VIVO",
+  "LAST KNOWN LIVE": "ÚLTIMO ESTADO: EN VIVO",
+  "UPCOMING": "PRÓXIMO",
+  "South America": "Sudamérica",
+  "USMNT": "USMNT",
+  "Champions League": "Liga de Campeones",
+  "Premier League": "Premier League",
+  "La Liga": "La Liga",
+  "MLS": "MLS",
+  "Barcelona": "Barcelona",
+  "Venezuela": "Venezuela",
+  "Football": "Fútbol",
+  "TBD": "Por confirmar",
+  "VS": "VS",
+  "Home": "Local",
+  "Draw": "Empate",
+  "Away": "Visitante",
+  "vs": "vs",
+  "Season Calendar": "Calendario de temporada",
+  "Open Season Calendar": "Abrir calendario de temporada",
+  "Refresh fixtures": "Actualizar partidos",
+  "Loading fixtures...": "Cargando partidos…",
+  "Juan’s Soccer App · Schedule data by Sportsbite": "Juan’s Soccer App · Calendario de Sportsbite",
+  "Refresh season calendar": "Actualizar calendario de temporada",
+  "Back to match feed": "Volver a los partidos",
+  "‹ Back": "‹ Volver",
+  "Calendar competitions": "Competiciones del calendario",
+  "Previous month": "Mes anterior",
+  "Next month": "Mes siguiente",
+  "Month calendar": "Calendario mensual",
+  "All month": "Todo el mes",
+  "Selected day": "Día seleccionado",
+  "Only published fixtures are shown. Some dates and times may change. MLS and national-team coverage may be incomplete; near-term matches are included from the match feed.": "Solo se muestran los partidos publicados. Algunas fechas y horas pueden cambiar. La cobertura de la MLS y las selecciones puede ser incompleta; se incluyen los próximos partidos del calendario de encuentros.",
+  "Season schedules: InMyCal (inmycal.com) · OpenFootball fallback · Match feed: Sportsbite": "Calendarios de temporada: InMyCal (inmycal.com) · Fuente alternativa: OpenFootball · Partidos: Sportsbite",
+  "Match details": "Detalles del partido",
+  "Back to fixtures": "Volver a los partidos",
+  "Match player": "Reproductor del partido",
+  "Checking availability…": "Comprobando disponibilidad…",
+  "Exit full screen": "Salir de pantalla completa",
+  "Full screen": "Pantalla completa",
+  "Reload player": "Recargar reproductor",
+  "Refresh match facts": "Actualizar datos del partido",
+  "Match details pages": "Páginas de detalles del partido",
+  "Score": "Marcador",
+  "Timeline": "Cronología",
+  "Lineups": "Alineaciones",
+  "Odds": "Cuotas",
+  "Score & status": "Marcador y estado",
+  "FC Barcelona crest": "Escudo del FC Barcelona",
+  "Venezuela flag": "Bandera de Venezuela",
+  "La Liga standings": "Clasificación de La Liga",
+  "Pull to refresh": "Desliza hacia abajo para actualizar",
+  "Release to refresh": "Suelta para actualizar",
+  "Refreshing…": "Actualizando…",
+  "Loading upcoming fixtures…": "Cargando próximos partidos…",
+  "Couldn’t load upcoming fixtures. Pull down to retry.": "No se pudieron cargar los próximos partidos. Desliza hacia abajo para reintentar.",
+  "No upcoming fixtures have been published yet.": "Aún no se han publicado próximos partidos.",
+  "Using the last retrieved upcoming fixtures. Pull down to retry.": "Se muestran los últimos partidos consultados. Desliza hacia abajo para reintentar.",
+  "Upcoming fixtures · Scheduled matches may not have a player available yet.": "Próximos partidos · Es posible que aún no haya reproductor disponible.",
+  "MATCH DETAILS": "DETALLES DEL PARTIDO",
+  "VIEW MATCH": "VER PARTIDO",
+  "Saved fixtures from {date}": "Partidos guardados del {date}",
+  " (partial schedule)": " (calendario parcial)",
+  " · Not current.": " · Sin actualizar.",
+  "Your device reports that it is offline.": "Tu dispositivo indica que no tiene conexión a Internet.",
+  "The schedule server took too long to respond.": "El servidor del calendario tardó demasiado en responder.",
+  "Cannot reach the schedule server (network, HTTPS or browser access error).": "No se puede acceder al servidor del calendario (error de red, HTTPS o acceso del navegador).",
+  "Schedule request limit reached. Try again shortly.": "Se alcanzó el límite de consultas del calendario. Inténtalo de nuevo en unos momentos.",
+  "Schedule server returned HTTP {code}.": "El servidor del calendario devolvió el error HTTP {code}.",
+  "The schedule response timed out.": "Se agotó el tiempo de espera del calendario.",
+  "Schedule server returned an unreadable response.": "El servidor del calendario devolvió una respuesta ilegible.",
+  "The schedule server rejected the request (invalid_query).": "El servidor del calendario rechazó la consulta (invalid_query).",
+  "Schedule server returned an invalid response.": "El servidor del calendario devolvió una respuesta no válida.",
+  "Refreshing fixtures...": "Actualizando partidos…",
+  "{count} matches · Updated {time}": "{count} partidos · Actualizado a las {time}",
+  " · Partial schedule": " · Calendario parcial",
+  "Pull down from the top to retry.": "Desliza hacia abajo desde arriba para reintentar.",
+  "Unable to refresh fixtures.": "No se pudieron actualizar los partidos.",
+  "Saved fixture. Pull down to check current availability.": "Partido guardado. Desliza hacia abajo para comprobar la disponibilidad actual.",
+  "Kickoff time has not been confirmed.": "La hora de inicio aún no está confirmada.",
+  "Kickoff: {date} at {time}. Check back closer to kickoff.": "Inicio: {date} a las {time}. Vuelve a consultar cuando se acerque el partido.",
+  "No verified authorized stream available for this match.": "No hay una transmisión autorizada y verificada disponible para este partido.",
+  "Time TBD": "Hora por confirmar",
+  "International": "Internacional",
+  "This backup feed provides a fixture date; kickoff time is not verified.": "La fuente alternativa proporciona la fecha del partido; la hora de inicio no está verificada.",
+  "Updating saved season fixtures…": "Actualizando partidos de temporada guardados…",
+  "Loading season fixtures…": "Cargando partidos de temporada…",
+  "This month's schedule may be incomplete.": "Es posible que el calendario de este mes esté incompleto.",
+  "Season server unavailable — showing saved fixtures and the match feed.": "Servidor de temporada no disponible; se muestran partidos guardados y los del calendario de encuentros.",
+  "Season server unavailable — showing backup league dates and the match feed.": "Servidor de temporada no disponible; se muestran fechas de la fuente alternativa y del calendario de encuentros.",
+  "Season server unavailable — showing only fixtures from the match feed.": "Servidor de temporada no disponible; solo se muestran partidos del calendario de encuentros.",
+  "Sun": "Dom",
+  "Mon": "Lun",
+  "Tue": "Mar",
+  "Wed": "Mié",
+  "Thu": "Jue",
+  "Fri": "Vie",
+  "Sat": "Sáb",
+  "{date}, {n} match": "{date}, {n} partido",
+  "{date}, {n} matches": "{date}, {n} partidos",
+  "All upcoming fixtures": "Todos los próximos partidos",
+  "Loading published fixtures…": "Cargando partidos publicados…",
+  "No published fixtures from the available sources for this selection.": "No hay partidos publicados por las fuentes disponibles para esta selección.",
+  "Match details will be available when this fixture appears in the match feed.": "Los detalles estarán disponibles cuando el partido aparezca en el calendario de encuentros.",
+  "Source: {source}": "Fuente: {source}",
+  "{league} standings": "Clasificación de {league}",
+  "Retrieved {time}": "Consultado a las {time}",
+  "Loading standings…": "Cargando clasificación…",
+  "{league} standings groups": "Grupos de clasificación de {league}",
+  "East": "Este",
+  "West": "Oeste",
+  "Eastern Conference": "Conferencia Este",
+  "Western Conference": "Conferencia Oeste",
+  "Group {n}": "Grupo {n}",
+  "League Phase": "Fase de liga",
+  "Regular Season": "Temporada regular",
+  "Club": "Club",
+  "P": "PJ",
+  "W": "PG",
+  "D": "PE",
+  "L": "PP",
+  "GD": "DG",
+  "Pts": "Pts",
+  "Show top 3": "Mostrar los 3 primeros",
+  "Show full table ({n} clubs)": "Ver clasificación completa ({n} clubes)",
+  "ESPN · standings update as the source reports results.": "ESPN · La clasificación se actualiza cuando la fuente publica los resultados.",
+  "Standings unavailable — showing last retrieved table.": "Clasificación no disponible; se muestra la última consultada.",
+  "Standings unavailable. Pull down to retry.": "Clasificación no disponible. Desliza hacia abajo para reintentar.",
+  "Goal": "Gol",
+  "Red card": "Tarjeta roja",
+  "Yellow card": "Tarjeta amarilla",
+  "Lineups aren’t available yet. Check back closer to kickoff.": "Las alineaciones aún no están disponibles. Vuelve a consultar cuando se acerque el partido.",
+  "No lineup data reported for this match.": "No se han publicado alineaciones para este partido.",
+  "Played": "Entró",
+  "Played for {player}": "Entró por {player}",
+  "No players reported.": "No se han publicado jugadores.",
+  "Injury reports aren’t available yet.": "Los informes de lesiones aún no están disponibles.",
+  "No injury details reported.": "No se han publicado detalles de lesiones.",
+  "Player": "Jugador",
+  "Reported team injuries; not a confirmed list of match absences.": "Lesiones reportadas por equipo; no es una lista confirmada de bajas para el partido.",
+  "Choose your predicted match outcome": "Elige tu pronóstico para el partido",
+  "Predict a draw": "Pronosticar un empate",
+  "Predict {team} to win": "Pronosticar victoria de {team}",
+  "Odds and your prediction": "Cuotas y tu pronóstico",
+  "{team}, your prediction": "{team}, tu pronóstico",
+  "Odds aren’t available yet. Check back closer to kickoff.": "Las cuotas aún no están disponibles. Vuelve a consultar cuando se acerque el partido.",
+  "Reported pre-match odds": "Cuotas previas al partido",
+  "Last reported odds (may be pre-match)": "Últimas cuotas publicadas (pueden ser previas al partido)",
+  " · Implied chances normalized from odds, not guaranteed predictions.": " · Probabilidades implícitas normalizadas a partir de las cuotas; no son pronósticos garantizados.",
+  "Scheduled": "Programado",
+  "Score not available yet.": "Marcador aún no disponible.",
+  "Match facts by ESPN · Retrieved {time}": "Datos del partido de ESPN · Consultados a las {time}",
+  "Loading match facts…": "Cargando datos del partido…",
+  "Match timeline": "Cronología del partido",
+  "No timeline data available yet.": "La cronología aún no está disponible.",
+  "Goals and cards will appear once the match begins.": "Los goles y las tarjetas aparecerán cuando comience el partido.",
+  "No goals or cards reported.": "No se han registrado goles ni tarjetas.",
+  "Timeline not supplied by the source.": "La fuente no ha proporcionado la cronología.",
+  "Starting lineups": "Alineaciones titulares",
+  "Substitutes": "Suplentes",
+  "Injured players": "Jugadores lesionados",
+  "Game predictions & odds": "Pronósticos y cuotas",
+  "No matching ESPN fixture found. Details may not be published yet.": "No se encontró un partido correspondiente en ESPN. Es posible que aún no se hayan publicado los detalles.",
+  "Update failed — showing last retrieved match facts.": "No se pudo actualizar; se muestran los últimos datos consultados.",
+  "Match data unavailable. Pull down to retry.": "Datos del partido no disponibles. Desliza hacia abajo para reintentar.",
+  "Details": "Detalles",
+  "Switch to Spanish": "Cambiar a español",
+  "Switch to English": "Cambiar a inglés",
+  "Halftime": "Descanso",
+  "Full time": "Finalizado",
+  "Postponed": "Aplazado",
+  "Canceled": "Cancelado",
+  "Suspended": "Suspendido",
+  "Abandoned": "Abandonado",
+  "Delayed": "Retrasado",
+  "First half": "Primer tiempo",
+  "Second half": "Segundo tiempo",
+  "Extra time": "Prórroga",
+  "Penalty shootout": "Tanda de penaltis",
+  "Final after extra time": "Final tras la prórroga",
+  "Final after penalties": "Final tras penaltis",
+  "End of regulation": "Fin del tiempo reglamentario",
+  "Kickoff: {date} · {time}": "Inicio: {date} · {time}"
+};
+const PROVIDER_SPANISH = {
+  "LaLiga": "La Liga",
+  "Spanish La Liga": "La Liga",
+  "LaLiga EA Sports": "La Liga EA Sports",
+  "Spanish Super Cup": "Supercopa de España",
+  "UEFA Champions League": "Liga de Campeones de la UEFA",
+  "UEFA Europa League": "Liga Europa de la UEFA",
+  "UEFA Super Cup": "Supercopa de la UEFA",
+  "FIFA Club World Cup": "Mundial de Clubes de la FIFA",
+  "International Friendly": "Amistoso internacional",
+  "International Friendlies": "Amistosos internacionales",
+  "FIFA World Cup": "Copa Mundial de la FIFA",
+  "FIFA World Cup Qualifying CONMEBOL": "Eliminatorias CONMEBOL para el Mundial",
+  "FIFA World Cup Qualifying CONCACAF": "Eliminatorias CONCACAF para el Mundial",
+  "Copa America": "Copa América",
+  "CONCACAF Gold Cup": "Copa Oro de la CONCACAF",
+  "CONCACAF Nations League": "Liga de Naciones de la CONCACAF",
+  "English Premier League": "Premier League",
+  "Major League Soccer": "MLS",
+  "International": "Internacional",
+  "Friendly": "Amistoso",
+  "Club Friendly": "Amistoso de clubes",
+  "FIFA World Cup Qualifying - CONMEBOL": "Eliminatorias CONMEBOL para el Mundial",
+  "FIFA World Cup Qualifying - CONCACAF": "Eliminatorias CONCACAF para el Mundial",
+  "UEFA Nations League": "Liga de Naciones de la UEFA",
+  "CONMEBOL Copa America": "Copa América",
+  "International Friendly Match": "Amistoso internacional",
+  "World Cup Qualifiers": "Eliminatorias del Mundial",
+  "Copa Libertadores": "Copa Libertadores",
+  "Copa Sudamericana": "Copa Sudamericana",
+  "Eastern Conference": "Conferencia Este",
+  "Western Conference": "Conferencia Oeste",
+  "League Phase": "Fase de liga",
+  "Regular Season": "Temporada regular",
+  "Group Stage": "Fase de grupos",
+  "Knockout Stage": "Fase eliminatoria",
+  "Round of 16": "Octavos de final",
+  "Round of 32": "Dieciseisavos de final",
+  "Quarterfinals": "Cuartos de final",
+  "Quarter-finals": "Cuartos de final",
+  "Semifinals": "Semifinales",
+  "Semi-finals": "Semifinales",
+  "Final": "Final",
+  "First Leg": "Ida",
+  "Second Leg": "Vuelta",
+  "Third Place": "Tercer puesto",
+  "Playoffs": "Eliminatorias",
+  "First Round": "Primera ronda",
+  "Second Round": "Segunda ronda",
+  "Third Round": "Tercera ronda",
+  "Fourth Round": "Cuarta ronda",
+  "Out": "Baja",
+  "Questionable": "En duda",
+  "Doubtful": "Poco probable",
+  "Probable": "Probable",
+  "Day-To-Day": "Evaluación diaria",
+  "Injured": "Lesionado",
+  "Injury": "Lesión",
+  "Injured Reserve": "Lista de lesionados",
+  "Long-term injury": "Lesión de larga duración",
+  "Muscle": "Muscular",
+  "Hamstring strain": "Distensión de isquiotibiales",
+  "Ankle sprain": "Esguince de tobillo",
+  "Knee sprain": "Esguince de rodilla",
+  "Unknown": "Desconocido",
+  "Unavailable": "No disponible",
+  "Suspension": "Suspensión",
+  "Suspended": "Suspendido",
+  "Illness": "Enfermedad",
+  "Muscle Injury": "Lesión muscular",
+  "Hamstring": "Isquiotibiales",
+  "Hamstring Injury": "Lesión de isquiotibiales",
+  "Knee": "Rodilla",
+  "Knee Injury": "Lesión de rodilla",
+  "Ankle": "Tobillo",
+  "Ankle Injury": "Lesión de tobillo",
+  "Foot": "Pie",
+  "Foot Injury": "Lesión en el pie",
+  "Calf": "Pantorrilla",
+  "Calf Injury": "Lesión de pantorrilla",
+  "Groin": "Ingle",
+  "Groin Injury": "Lesión en la ingle",
+  "Thigh": "Muslo",
+  "Thigh Injury": "Lesión en el muslo",
+  "Back": "Espalda",
+  "Back Injury": "Lesión de espalda",
+  "Hip": "Cadera",
+  "Shoulder": "Hombro",
+  "Head": "Cabeza",
+  "Concussion": "Conmoción cerebral",
+  "Leg": "Pierna",
+  "Achilles": "Tendón de Aquiles",
+  "ACL": "Ligamento cruzado anterior",
+  "ACL Injury": "Lesión del ligamento cruzado anterior",
+  "MCL": "Ligamento colateral medial",
+  "Knock": "Golpe",
+  "Fitness": "Estado físico",
+  "Rest": "Descanso",
+  "Personal": "Motivos personales",
+  "Other": "Otro motivo",
+  "Undisclosed": "No especificado",
+  "Laceration": "Corte",
+  "Fracture": "Fractura",
+  "Hip Injury": "Lesión de cadera",
+  "Shoulder Injury": "Lesión de hombro",
+  "Head Injury": "Lesión en la cabeza",
+  "Leg Injury": "Lesión en la pierna",
+  "Toe": "Dedo del pie",
+  "Hand": "Mano",
+  "Wrist": "Muñeca",
+  "Elbow": "Codo",
+  "Neck": "Cuello",
+  "Abdominal": "Abdomen",
+  "Virus": "Virus",
+  "Flu": "Gripe",
+  "Fatigue": "Fatiga",
+  "Cramp": "Calambre",
+  "Strain": "Distensión",
+  "Sprain": "Esguince",
+  "Surgery": "Cirugía",
+  "Torn ACL": "Rotura del ligamento cruzado anterior",
+  "Torn Meniscus": "Rotura de menisco",
+  "Meniscus": "Menisco",
+  "Red Card": "Tarjeta roja",
+  "Yellow Card": "Tarjeta amarilla",
+  "International Duty": "Convocatoria internacional",
+  "Not Specified": "No especificado",
+  "RETURN DATE UNKNOWN": "Fecha de regreso desconocida"
+};
+function tr(key, values={}) {
+  const template=language==="es"&&Object.hasOwn(SPANISH,key)?SPANISH[key]:key;
+  return String(template??"").replace(/\{(\w+)\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);
+}
+function locale(){return language==="es"?"es-VE":"en-US";}
+function clockLabel(date){return new Date(date).toLocaleTimeString(locale(),{hour:"numeric",minute:"2-digit",hour12:true});}
+function providerLabel(value) {
+  if(language!=="es"||typeof value!=="string"||!value)return value;
+  const text=value.trim();
+  const key=Object.keys(PROVIDER_SPANISH).find(k=>k.toLowerCase()===text.toLowerCase());
+  if(key)return PROVIDER_SPANISH[key];
+  if(Object.hasOwn(SPANISH,text))return SPANISH[text];
+  const round=text.match(/^(matchday|round|week|group)\s+(\w+)$/i);
+  if(round)return ({matchday:"Jornada",round:"Ronda",week:"Semana",group:"Grupo"}[round[1].toLowerCase()])+" "+round[2];
+  return value;
+}
+function positionLabel(value){
+  if(language!=="es")return value;
+  return ({G:"POR",GK:"POR",D:"DEF",DF:"DEF",CB:"DFC",LB:"LI",RB:"LD",LWB:"CAI",RWB:"CAD",M:"MED",MF:"MED",CM:"MC",CDM:"MCD",CAM:"MCO",LM:"MI",RM:"MD",F:"DEL",FW:"DEL",ST:"DC",CF:"DC",LW:"EI",RW:"ED"})[value]||providerLabel(value);
+}
+function localizedStatus(comp,event) {
+  const status=comp?.status,type=status?.type;
+  const original=type?.shortDetail||type?.description||(event.status==="upcoming"?"Scheduled":event.status)||"Score not available yet.";
+  if(language!=="es")return original;
+  const kinds={STATUS_SCHEDULED:"Scheduled",STATUS_HALFTIME:"Halftime",STATUS_FULL_TIME:"Full time",STATUS_FINAL:"Full time",STATUS_POSTPONED:"Postponed",STATUS_CANCELED:"Canceled",STATUS_CANCELLED:"Canceled",STATUS_SUSPENDED:"Suspended",STATUS_ABANDONED:"Abandoned",STATUS_DELAYED:"Delayed",STATUS_FIRST_HALF:"First half",STATUS_SECOND_HALF:"Second half",STATUS_EXTRA_TIME:"Extra time",STATUS_PENALTY_SHOOTOUT:"Penalty shootout",STATUS_FINAL_AET:"Final after extra time",STATUS_FINAL_PEN:"Final after penalties",STATUS_END_OF_REGULATION:"End of regulation"};
+  const descriptions={final:"Full time","full time":"Full time","full-time":"Full time",halftime:"Halftime","half time":"Halftime",ht:"Halftime",ft:"Full time",postponed:"Postponed",canceled:"Canceled",cancelled:"Canceled",suspended:"Suspended",abandoned:"Abandoned",delayed:"Delayed","first half":"First half","second half":"Second half","extra time":"Extra time","penalty shootout":"Penalty shootout","final aet":"Final after extra time","final pen":"Final after penalties"};
+  const kind=kinds[type?.name]||descriptions[normalize(type?.description)]||descriptions[normalize(type?.shortDetail)];
+  if(kind==="Scheduled"||type?.state==="pre"&&!kind){
+    return Number.isFinite(Date.parse(event.starts_at||""))?tr("Kickoff: {date} · {time}",{date:localDate(event),time:localTime(event)}):tr("Scheduled");
+  }
+  if(kind){const showClock=["First half","Second half","Extra time","Penalty shootout"].includes(kind)&&status.displayClock;return tr(kind)+(showClock?" · "+showClock:"");}
+  if(type?.state==="in")return tr("Live")+(status?.displayClock?" · "+status.displayClock:"");
+  if(type?.state==="post"&&type?.completed)return tr("Full time");
+  return tr(original==="live"?"Live":original);
+}
+function renderLanguageStatic(){
+  document.documentElement.lang=language;
+  document.querySelectorAll("[data-i18n]").forEach(n=>n.textContent=tr(n.getAttribute("data-i18n")));
+  for(const attr of ["aria-label","title","alt"])document.querySelectorAll("[data-i18n-"+attr+"]").forEach(n=>n.setAttribute(attr,tr(n.getAttribute("data-i18n-"+attr))));
+  document.querySelectorAll(".language-toggle").forEach(b=>{
+    b.setAttribute("aria-pressed",String(language==="es"));
+    b.setAttribute("aria-label",language==="es"?"Cambiar a inglés":"Switch to Spanish");
+    b.setAttribute("title",language==="es"?"English":"Español");
+    b.onclick=toggleLanguage;
+  });
+}
+function toggleLanguage(){
+  language=language==="en"?"es":"en";
+  try{localStorage.setItem(LANGUAGE_STORAGE,language);}catch{}
+  renderLanguageStatic();
+  const scroll=document.getElementById("filters").scrollLeft;
+  renderFilters();document.getElementById("filters").scrollLeft=scroll;
+  renderMatches();renderStandings();renderScheduleStatus();
+  if(calendarOpen){renderCalendarFilters();renderCalendar();}
+  if(selectedMatch){
+    renderMatchContext(selectedMatch);
+    if(!document.getElementById("videoPlaceholder").hidden){
+      const message=playerAvailabilityMessage(currentFeedMatch(selectedMatch)||selectedMatch,currentFeedMatch(selectedMatch));
+      if(message)document.getElementById("videoPlaceholderText").textContent=message;
+    }
+    renderMatchFacts();
+  }
+  if(pullLabel)pullLabel.textContent=tr(pullRefreshing?"Refreshing…":pullDistance>=PULL_THRESHOLD?"Release to refresh":"Pull to refresh");
+}
+
 const API = "https://sportsbite.org/api/schedule";
 
 const categories = [
@@ -665,14 +1063,14 @@ function kickoff(event) {
 }
 
 function localTime(event) {
-  return kickoff(event).toLocaleTimeString([], {
+  return kickoff(event).toLocaleTimeString(locale(), {
     hour: "numeric",
     minute: "2-digit"
   });
 }
 
 function localDate(event) {
-  return kickoff(event).toLocaleDateString([], {
+  return kickoff(event).toLocaleDateString(locale(), {
     weekday: "long",
     month: "long",
     day: "numeric"
@@ -688,7 +1086,7 @@ function renderFilters() {
     const button = element(
       "button",
       "filter" + (category === activeFilter ? " active" : ""),
-      category
+      tr(category)
     );
 
     button.onclick = () => {
@@ -710,7 +1108,7 @@ function teamCard(team) {
   const node = element("div", "team");
   node.append(
     logo(team?.logo),
-    element("div", "team-name", team?.name || "TBD")
+    element("div", "team-name", team?.name || tr("TBD"))
   );
   return node;
 }
@@ -723,11 +1121,11 @@ function renderMatches() {
   const future=activeFilter==="Live"?null:futureState(activeFilter);
   if (!filtered.length) {
     const message=loading||future?.running?"Loading upcoming fixtures…":future?.error?"Couldn’t load upcoming fixtures. Pull down to retry.":"No upcoming fixtures have been published yet.";
-    container.append(element("div","empty",message));
+    container.append(element("div","empty",tr(message)));
     return;
   }
   if(future?.used&&filtered.some(e=>e.source&&e.source!=="Sportsbite")) {
-    container.append(element("p","future-note",future.error?"Using the last retrieved upcoming fixtures. Pull down to retry.":"Upcoming fixtures · Scheduled matches may not have a player available yet."));
+    container.append(element("p","future-note",tr(future.error?"Using the last retrieved upcoming fixtures. Pull down to retry.":"Upcoming fixtures · Scheduled matches may not have a player available yet.")));
   }
 
   let previousDate = "";
@@ -746,7 +1144,7 @@ function renderMatches() {
 
     league.append(
       logo(event.tournament?.logo),
-      element("span", "", event.tournament?.name || "Football")
+      element("span", "", providerLabel(event.tournament?.name) || tr("Football"))
     );
 
     const live = event.status === "live";
@@ -756,7 +1154,7 @@ function renderMatches() {
       element(
         "span",
         live ? "status live" : "status",
-        live ? (showingSavedSchedule ? "LAST KNOWN LIVE" : "LIVE") : "UPCOMING"
+        tr(live ? (showingSavedSchedule ? "LAST KNOWN LIVE" : "LIVE") : "UPCOMING")
       )
     );
 
@@ -764,7 +1162,7 @@ function renderMatches() {
     const middle = element("div");
 
     middle.append(
-      element("div", "kickoff", live && !showingSavedSchedule ? "LIVE" : calendarTime(event)),
+      element("div", "kickoff", live && !showingSavedSchedule ? tr("LIVE") : calendarTime(event)),
       element("div", "vs", "VS")
     );
 
@@ -776,7 +1174,7 @@ function renderMatches() {
 
     const button = element(
       "button", "watch",
-      live ? "MATCH DETAILS" : "VIEW MATCH"
+      tr(live ? "MATCH DETAILS" : "VIEW MATCH")
     );
 
     button.onclick = () => openPlayer(event);
@@ -787,12 +1185,11 @@ function renderMatches() {
 }
 
 function savedScheduleLabel() {
-  const saved = new Date(lastScheduleUpdate).toLocaleString([], {
+  const saved = new Date(lastScheduleUpdate).toLocaleString(locale(), {
     month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
   });
-  return "Saved fixtures from " + saved +
-    (lastSchedulePartial ? " (partial schedule)" : "") +
-    " · Not current.";
+  return tr("Saved fixtures from {date}",{date:saved}) +
+    (lastSchedulePartial ? tr(" (partial schedule)") : "") + tr(" · Not current.");
 }
 
 function saveSchedule() {
@@ -900,7 +1297,18 @@ async function requestSchedulePage(url) {
   }
 }
 
-let scheduleRunning=null;
+let scheduleRunning=null, scheduleFailure="";
+function renderScheduleStatus(){
+  const node=document.getElementById("updated");
+  if(loading){node.textContent=tr("Refreshing fixtures...");return;}
+  if(scheduleFailure){
+    const http=scheduleFailure.match(/^Schedule server returned HTTP (\d+)\.$/);
+    const message=http?tr("Schedule server returned HTTP {code}.",{code:http[1]}):tr(language==="en"||Object.hasOwn(SPANISH,scheduleFailure)?scheduleFailure:"Unable to refresh fixtures.");
+    node.textContent=[message,showingSavedSchedule&&lastScheduleUpdate!==null?savedScheduleLabel():"",tr("Pull down from the top to retry.")].filter(Boolean).join(" ");
+  }else if(showingSavedSchedule&&lastScheduleUpdate!==null)node.textContent=savedScheduleLabel();
+  else if(lastScheduleUpdate!==null)node.textContent=tr("{count} matches · Updated {time}",{count:events.length,time:clockLabel(lastScheduleUpdate)})+(lastSchedulePartial?tr(" · Partial schedule"):"");
+  else node.textContent=tr("Loading fixtures...");
+}
 function loadMatches() {
   if(scheduleRunning)return scheduleRunning;
   scheduleRunning=performLoadMatches().finally(()=>{scheduleRunning=null;});
@@ -914,7 +1322,7 @@ async function performLoadMatches() {
   const updated = document.getElementById("updated");
 
   refresh.disabled = true;
-  updated.textContent = "Refreshing fixtures...";
+  scheduleFailure="";renderScheduleStatus();
   updated.classList.remove("show-status");
 
   try {
@@ -960,30 +1368,25 @@ async function performLoadMatches() {
     showingSavedSchedule = false;
     saveSchedule();
 
-    updated.textContent =
-      events.length + " matches · Updated " +
-      new Date().toLocaleTimeString([], {
-        hour: "numeric", minute: "2-digit"
-      }) +
-      (page <= pages ? " · Partial schedule" : "");
     updated.classList.toggle("show-status",lastSchedulePartial);
 
   } catch (error) {
+    scheduleFailure=error.message;
     updated.classList.add("show-status");
     if (lastScheduleUpdate !== null &&
         Date.now() - lastScheduleUpdate <= SCHEDULE_CACHE_MAX_AGE) {
       showingSavedSchedule = true;
-      updated.textContent = error.message + " " + savedScheduleLabel() +
-        " Pull down from the top to retry.";
+
     } else {
       events = [];
       lastScheduleUpdate = null;
       showingSavedSchedule = false;
-      updated.textContent = error.message + " Pull down from the top to retry.";
+
     }
   } finally {
     loading = false;
     refresh.disabled = false;
+    renderScheduleStatus();
     renderMatches();
     if (calendarOpen) renderCalendar();
     if(selectedMatch) updatePlayer();
@@ -998,12 +1401,14 @@ function openPlayer(event) {
   screen.style.display="block";
   screen.scrollTop=0;
   document.getElementById("playerName").textContent=event.title;
-  const context=[event.tournament?.name, event.round,event.venue,event.note].filter(Boolean).join(" · ");
-  document.getElementById("matchContext").textContent=context;
+  renderMatchContext(event);
   document.body.style.overflow="hidden";
   updatePlayer();
   loadMatchFacts(true);
   document.getElementById("back").focus({preventScroll:true});
+}
+function renderMatchContext(event) {
+  document.getElementById("matchContext").textContent=[providerLabel(event.tournament?.name),providerLabel(event.round),event.venue,providerLabel(event.note)].filter(Boolean).join(" · ");
 }
 function showVideoMessage(message) {
   const video=document.getElementById("video");
@@ -1014,24 +1419,24 @@ function showVideoMessage(message) {
   document.getElementById("fullscreenPlayer").hidden=true;
   exitExpandedPlayer();
 }
+function playerAvailabilityMessage(event,fresh) {
+  if(showingSavedSchedule && !fresh && !event.source)return tr("Saved fixture. Pull down to check current availability.");
+  if(!Number.isFinite(Date.parse(event.starts_at||"")))return tr("Kickoff time has not been confirmed.");
+  const minutes=(kickoff(event).getTime()-Date.now())/60000;
+  if(minutes>30&&event.status!=="live")return tr("Kickoff: {date} at {time}. Check back closer to kickoff.",{date:localDate(event),time:localTime(event)});
+  // Preserve the existing authorization gate. Do not use unverified embed URLs.
+  const authorizedEmbed=fresh?safeURL(fresh.authorized_embed_url):"";
+  if(!authorizedEmbed)return tr("No verified authorized stream available for this match.");
+  return "";
+}
 function updatePlayer(force=false) {
   if(!selectedMatch)return;
   const fresh=currentFeedMatch(selectedMatch);
   const event=fresh||selectedMatch;
   const video=document.getElementById("video");
-  if(showingSavedSchedule && !fresh && !event.source) {
-    showVideoMessage("Saved fixture. Pull down to check current availability.");return;
-  }
-  if(!Number.isFinite(Date.parse(event.starts_at||""))) {
-    showVideoMessage("Kickoff time has not been confirmed.");return;
-  }
-  const minutes=(kickoff(event).getTime()-Date.now())/60000;
-  if(minutes>30&&event.status!=="live") {
-    showVideoMessage("Kickoff: "+localDate(event)+" at "+localTime(event)+". Check back closer to kickoff.");return;
-  }
-  // Preserve the existing authorization gate. Do not use unverified embed URLs.
-  const authorizedEmbed=fresh?safeURL(fresh.authorized_embed_url):"";
-  if(!authorizedEmbed) {showVideoMessage("No verified authorized stream available for this match.");return;}
+  const message=playerAvailabilityMessage(event,fresh);
+  if(message){showVideoMessage(message);return;}
+  const authorizedEmbed=safeURL(fresh.authorized_embed_url);
   document.getElementById("videoPlaceholder").hidden=true;
   video.hidden=false;
   if(force||video.getAttribute("src")!==authorizedEmbed)video.src=authorizedEmbed;
@@ -1076,7 +1481,7 @@ function resetPull() {
   if(pullIndicator) {
     pullIndicator.classList.remove("dragging","refreshing");
     pullIndicator.style.height="0px";
-    pullLabel.textContent="Pull to refresh";
+    pullLabel.textContent=tr("Pull to refresh");
   }
   pullIndicator=null;pullLabel=null;
 }
@@ -1110,7 +1515,7 @@ document.addEventListener("touchmove",event=>{
   pullDistance=Math.max(0,Math.min(94,(dy-8)*0.56));
   pullIndicator.classList.add("dragging");
   pullIndicator.style.height=pullDistance+"px";
-  pullLabel.textContent=pullDistance>=PULL_THRESHOLD?"Release to refresh":"Pull to refresh";
+  pullLabel.textContent=tr(pullDistance>=PULL_THRESHOLD?"Release to refresh":"Pull to refresh");
 },{passive:false});
 document.addEventListener("touchend",async()=>{
   if(!pullStart)return;
@@ -1118,7 +1523,7 @@ document.addEventListener("touchend",async()=>{
   if(pullDistance<PULL_THRESHOLD||currentSurface()!==surface) {resetPull();return;}
   pullStart=null;pullRefreshing=true;
   pullIndicator.classList.remove("dragging");pullIndicator.classList.add("refreshing");
-  pullIndicator.style.height="42px";pullLabel.textContent="Refreshing…";
+  pullIndicator.style.height="42px";pullLabel.textContent=tr("Refreshing…");
   try {await refreshSurface(surface);} finally {pullRefreshing=false;resetPull();}
 },{passive:true});
 document.addEventListener("touchcancel",()=>{if(!pullRefreshing)resetPull();},{passive:true});
@@ -1165,7 +1570,7 @@ function todayKey() { return calendarKey(new Date()); }
 function calendarMonthKey(date) { return calendarKey(date).slice(0,7); }
 function monthEvents(key) { return key && key.slice(0,7) === calendarMonthKey(calendarMonth); }
 function dateLabel(key) {
-  return dayDate(key).toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
+  return dayDate(key).toLocaleDateString(locale(), {weekday:"long",month:"long",day:"numeric"});
 }
 function validDay(key) {
   return typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) &&
@@ -1176,7 +1581,7 @@ function eventDay(event) {
   return Number.isFinite(ms) ? calendarKey(new Date(ms)) : event.calendarDate;
 }
 function calendarTime(event) {
-  return Number.isFinite(Date.parse(event.starts_at || "")) ? localTime(event) : "Time TBD";
+  return Number.isFinite(Date.parse(event.starts_at || "")) ? localTime(event) : tr("Time TBD");
 }
 function seasonEvent(raw) {
   if (!raw || !raw.home?.name || !raw.away?.name ||
@@ -1361,7 +1766,7 @@ function renderCalendarFilters() {
   const container=document.getElementById("calendarFilters");
   container.replaceChildren();
   CALENDAR_FILTERS.forEach(c=>{
-    const b=element("button","filter"+(c===calendarFilter?" active":""),c);
+    const b=element("button","filter"+(c===calendarFilter?" active":""),tr(c));
     b.setAttribute("aria-pressed",String(c===calendarFilter));
     b.onclick=()=>{calendarFilter=c;calendarDetailId=null;calendarAutoSelect=true;renderCalendarFilters();renderCalendar();};
     container.append(b);
@@ -1382,12 +1787,12 @@ function renderCalendar() {
     calendarAutoSelect=false;
   }
   const now=monthStart(new Date());
-  document.getElementById("calendarMonth").textContent=calendarMonth.toLocaleDateString([],{month:"long",year:"numeric"});
+  document.getElementById("calendarMonth").textContent=calendarMonth.toLocaleDateString(locale(),{month:"long",year:"numeric"});
   document.getElementById("calendarPrev").disabled=calendarMonth<=now;
   document.getElementById("calendarNext").disabled=calendarMonth>=monthOffset(now,12);
   const grid=document.getElementById("calendarGrid");
   grid.replaceChildren();
-  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>grid.append(element("div","calendar-weekday",d)));
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>grid.append(element("div","calendar-weekday",tr(d))));
   for(let blank=0;blank<calendarMonth.getDay();blank++) grid.append(element("div"));
   const total=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
   for(let d=1;d<=total;d++) {
@@ -1395,7 +1800,7 @@ function renderCalendar() {
     const n=counts.get(key)||0;
     const b=element("button","calendar-day"+(n?" has-matches":"")+(key===todayKey()?" today":""));
     b.disabled=key<todayKey();
-    b.setAttribute("aria-label",dateLabel(key)+", "+n+(n===1?" match":" matches"));
+    b.setAttribute("aria-label",tr(n===1?"{date}, {n} match":"{date}, {n} matches",{date:dateLabel(key),n}));
     b.setAttribute("aria-pressed",String(key===calendarDay));
     if(key===todayKey()) b.setAttribute("aria-current","date");
     b.append(element("span","",d),element("span","calendar-dot"));
@@ -1403,17 +1808,17 @@ function renderCalendar() {
     grid.append(b);
   }
   const status=document.getElementById("calendarStatus");
-  status.textContent=calendarMessage;
+  status.textContent=tr(calendarMessage);
   status.hidden=!calendarMessage;
   const mode=document.getElementById("calendarMode");
-  mode.textContent=calendarListMode?"Selected day":"All month";
+  mode.textContent=tr(calendarListMode?"Selected day":"All month");
   mode.setAttribute("aria-pressed",String(calendarListMode));
-  document.getElementById("calendarDayTitle").textContent=calendarListMode?"All upcoming fixtures":dateLabel(calendarDay);
+  document.getElementById("calendarDayTitle").textContent=calendarListMode?tr("All upcoming fixtures"):dateLabel(calendarDay);
   const agenda=document.getElementById("calendarAgenda");
   agenda.replaceChildren();
   const shown=calendarListMode?filtered:filtered.filter(e=>eventDay(e)===calendarDay);
   if(!shown.length) {
-    agenda.append(element("div","calendar-empty",calendarPending?"Loading published fixtures…":"No published fixtures from the available sources for this selection."));
+    agenda.append(element("div","calendar-empty",tr(calendarPending?"Loading published fixtures…":"No published fixtures from the available sources for this selection.")));
     return;
   }
   let previous="";
@@ -1423,16 +1828,16 @@ function renderCalendar() {
     }
     const row=element("button","calendar-fixture match-available");
     const info=element("div");
-    info.append(element("div","fixture-meta",e.tournament?.name||"Football"),
+    info.append(element("div","fixture-meta",providerLabel(e.tournament?.name)||tr("Football")),
       element("div","fixture-title",e.title));
-    const time=element("div","fixture-time",e.status==="live"&&!showingSavedSchedule?"LIVE":calendarTime(e));
+    const time=element("div","fixture-time",e.status==="live"&&!showingSavedSchedule?tr("LIVE"):calendarTime(e));
     row.append(info,time);
     row.onclick=()=>openPlayer(e.calendarMatch||e);
     agenda.append(row);
     if(calendarDetailId===e.id) {
       const detail=element("div","calendar-detail");
-      detail.textContent=[dateLabel(eventDay(e))+" · "+calendarTime(e),e.round,e.venue,e.note,
-        "Match details will be available when this fixture appears in the match feed.","Source: "+e.source].filter(Boolean).join(" · ");
+      detail.textContent=[dateLabel(eventDay(e))+" · "+calendarTime(e),providerLabel(e.round),e.venue,providerLabel(e.note),
+        tr("Match details will be available when this fixture appears in the match feed."),tr("Source: {source}",{source:e.source})].filter(Boolean).join(" · ");
       agenda.append(detail);
     }
   });
@@ -1763,31 +2168,31 @@ function renderStandings() {
   if(box.hidden) return;
   const state=standingsState(league),group=state.groups[state.group],rows=group?.rows||[];
   box.replaceChildren();
-  box.setAttribute("aria-label",league+" standings");
+  box.setAttribute("aria-label",tr("{league} standings",{league:tr(league)}));
   const heading=element("div","standings-heading");
-  heading.append(element("h3","",league+" standings"));
-  if(state.time) heading.append(element("span","table-note", "Retrieved "+new Date(state.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));
+  heading.append(element("h3","",tr("{league} standings",{league:tr(league)})));
+  if(state.time) heading.append(element("span","table-note", tr("Retrieved {time}",{time:clockLabel(state.time)})));
   box.append(heading);
   const body=element("div","standings-body");box.append(body);
-  if(state.error) body.append(element("p","fact-empty",state.error));
-  if(!rows.length) { if(!state.error) body.append(element("p","fact-empty","Loading standings…"));return; }
+  if(state.error) body.append(element("p","fact-empty",tr(state.error)));
+  if(!rows.length) { if(!state.error) body.append(element("p","fact-empty",tr("Loading standings…")));return; }
   if(state.groups.length>1) {
     const tabs=element("div","standings-group-tabs");
-    tabs.setAttribute("aria-label",league+" standings groups");
+    tabs.setAttribute("aria-label",tr("{league} standings groups",{league:tr(league)}));
     state.groups.forEach((g,i)=>{
-      const b=element("button","filter"+(i===state.group?" active":""),g.name.replace("Eastern Conference","East").replace("Western Conference","West")||"Group "+(i+1));
+      const b=element("button","filter"+(i===state.group?" active":""),providerLabel(g.name.replace("Eastern Conference","East").replace("Western Conference","West"))||tr("Group {n}",{n:i+1}));
       b.setAttribute("aria-pressed",String(i===state.group));
       b.onclick=()=>{state.group=i;state.expanded=false;renderStandings();};
       tabs.append(b);
     });body.append(tabs);
   }
   const season=league==="MLS"?String(state.season):state.season+"–"+String(state.season+1).slice(-2);
-  body.append(element("p","table-note standings-season",season+(state.groups.length>1&&group.name?" · "+group.name:league==="Champions League"&&group.name?" · "+group.name:"")));
+  body.append(element("p","table-note standings-season",season+(state.groups.length>1&&group.name?" · "+providerLabel(group.name):league==="Champions League"&&group.name?" · "+providerLabel(group.name):"")));
   const table=element("table","league-table");
-  table.setAttribute("aria-label",league+" standings"+(group.name?" — "+group.name:""));
-  const header=element("thead"), tr=element("tr");
-  ["#","Club","P","W","D","L","GD","Pts"].forEach(name=>tr.append(element("th","",name)));
-  header.append(tr); table.append(header);
+  table.setAttribute("aria-label",tr("{league} standings",{league:tr(league)})+(group.name?" — "+providerLabel(group.name):""));
+  const header=element("thead"), headerRow=element("tr");
+  ["#","Club","P","W","D","L","GD","Pts"].forEach(name=>headerRow.append(element("th","",tr(name))));
+  header.append(headerRow); table.append(header);
   const tbody=element("tbody");
   const visible=state.expanded?rows:rows.slice(0,3);
   visible.forEach(r=>{
@@ -1801,11 +2206,11 @@ function renderStandings() {
   });
   table.append(tbody);body.append(table);
   if(rows.length>3) {
-    const toggle=element("button","standings-toggle",state.expanded?"Show top 3":"Show full table ("+rows.length+" clubs)");
+    const toggle=element("button","standings-toggle",state.expanded?tr("Show top 3"):tr("Show full table ({n} clubs)",{n:rows.length}));
     toggle.setAttribute("aria-expanded",String(state.expanded));
     toggle.onclick=()=>{state.expanded=!state.expanded;renderStandings();};body.append(toggle);
   }
-  body.append(element("div","table-note","ESPN · standings update as the source reports results."));
+  body.append(element("div","table-note",tr("ESPN · standings update as the source reports results.")));
 }
 async function loadStandings(force=false) {
   const league=activeFilter;
@@ -1885,9 +2290,9 @@ let factsLastAttempt=0, factsInjuryTime=0;
 function resetFacts() { factsGeneration++;factsLookup=null;factsRunning=null;factsData=null;factsInjury=null;factsTime=0;factsError="";factsLastAttempt=0;factsInjuryTime=0;matchSwipe=null;suppressFactClickUntil=0;clearTimeout(predictionTimer);predictionTimer=null;predictionAnimating=false;predictionFadeIn=false;showMatchFactPage(0,false); }
 function makeFactSection(target,title) {
   const section=element("section","fact-section"), body=element("div","fact-body");
-  section.append(element("h3","",title),body);target.append(section);return body;
+  section.append(element("h3","",tr(title)),body);target.append(section);return body;
 }
-function emptyFact(body,message) { body.append(element("p","fact-empty",message)); }
+function emptyFact(body,message) { body.append(element("p","fact-empty",tr(message))); }
 function athleteName(a) { return a?.displayName||a?.fullName||a?.name||a?.shortName||""; }
 function timelineRows(data) {
   const list=Array.isArray(data?.keyEvents)?data.keyEvents:[];
@@ -1911,7 +2316,7 @@ function renderRosters(body,data,starters,phase) {
     players.forEach(p=>{
       if(!athleteName(p.athlete)) return;
       const li=element("li"),person=element("div","roster-person",athleteName(p.athlete));
-      const detail=starters?p.position?.abbreviation:p.subbedIn?"Played"+(p.subbedInFor?.athlete?" for "+athleteName(p.subbedInFor.athlete):""):"";
+      const detail=starters?positionLabel(p.position?.abbreviation):p.subbedIn?(p.subbedInFor?.athlete?tr("Played for {player}",{player:athleteName(p.subbedInFor.athlete)}):tr("Played")):"";
       if(detail)person.append(element("span","roster-detail",detail));
       li.append(element("span","roster-number",p.jersey||"—"),person);ul.append(li);
     });
@@ -1930,8 +2335,8 @@ function renderInjuries(body) {
     else {
       const ul=element("ul","roster-list");
       t.entries.forEach(i=>{
-        const li=element("li"),person=element("div","roster-person",athleteName(i.athlete)||i.name||"Player");
-        const detail=[i.status,i.type?.description||i.details?.type].filter(v=>typeof v==="string"&&v).join(" · ");
+        const li=element("li"),person=element("div","roster-person",athleteName(i.athlete)||i.name||tr("Player"));
+        const detail=[i.status,i.type?.description||i.details?.type].filter(v=>typeof v==="string"&&v).map(providerLabel).join(" · ");
         if(detail)person.append(element("span","roster-detail",detail));
         li.append(person);ul.append(li);
       });
@@ -1939,7 +2344,7 @@ function renderInjuries(body) {
     }
     grid.append(col);
   }
-  body.append(grid,element("p","facts-source","Reported team injuries; not a confirmed list of match absences."));
+  body.append(grid,element("p","facts-source",tr("Reported team injuries; not a confirmed list of match absences.")));
 }
 async function fetchInjuries(match) {
   const comps=match.competition?.competitors||[];
@@ -1986,32 +2391,32 @@ function renderOdds(body,data,phase) {
   const available=lines.some(n=>n!=null);
   const raw=lines.map(n=>n==null?null:n>0?100/(n+100):(-n)/(-n+100));
   const sum=raw.every(n=>n!=null)?raw.reduce((a,b)=>a+b,0):0;
-  const labels=[selectedMatch.teams?.home?.name||"Home","Draw",selectedMatch.teams?.away?.name||"Away"];
+  const labels=[selectedMatch.teams?.home?.name||tr("Home"),tr("Draw"),selectedMatch.teams?.away?.name||tr("Away")];
   const key=predictionKey(selectedMatch),choice=predictions.get(key),revealed=choice!==undefined;
   const grid=element("div","odds-grid"+(revealed&&predictionFadeIn?" prediction-fade-in":""));
   predictionFadeIn=false;
   if(!revealed) {
     grid.setAttribute("role","group");
-    grid.setAttribute("aria-label","Choose your predicted match outcome");
+    grid.setAttribute("aria-label",tr("Choose your predicted match outcome"));
     labels.forEach((label,i)=>{
       const b=element("button","odds-cell prediction-option",label);
-      b.setAttribute("type","button"); b.setAttribute("aria-label",label==="Draw"?"Predict a draw":"Predict "+label+" to win");
+      b.setAttribute("type","button"); b.setAttribute("aria-label",i===1?tr("Predict a draw"):tr("Predict {team} to win",{team:label}));
       b.onclick=()=>recordPrediction(key,i,grid);grid.append(b);
     });
     body.append(grid);
     return;
   }
-  grid.setAttribute("aria-label","Odds and your prediction");
+  grid.setAttribute("aria-label",tr("Odds and your prediction"));
   lines.forEach((n,i)=>{
     const cell=element("div","odds-cell"+(i===choice?" prediction-selected":""));
-    if(i===choice)cell.setAttribute("aria-label",labels[i]+", your prediction");
+    if(i===choice)cell.setAttribute("aria-label",tr("{team}, your prediction",{team:labels[i]}));
     cell.append(element("div","",labels[i]),element("strong","",n==null?"—":n>0?"+"+n:String(n)));
     if(sum)cell.append(element("small","","≈ "+Math.round(100*raw[i]/sum)+"%"));
     grid.append(cell);
   });
   body.append(grid);
   if(!available){emptyFact(body,"Odds aren’t available yet. Check back closer to kickoff.");return;}
-  body.append(element("p","facts-source", (odds?.provider?.displayName||odds?.provider?.name||"ESPN")+" · "+(phase==="pre"?"Reported pre-match odds":"Last reported odds (may be pre-match)")+(sum?" · Implied chances normalized from odds, not guaranteed predictions.":".")));
+  body.append(element("p","facts-source", (odds?.provider?.displayName||odds?.provider?.name||"ESPN")+" · "+tr(phase==="pre"?"Reported pre-match odds":"Last reported odds (may be pre-match)")+(sum?tr(" · Implied chances normalized from odds, not guaranteed predictions."):".")));
 }
 function renderMatchFacts() {
   if(!selectedMatch) return;
@@ -2030,15 +2435,15 @@ function renderMatchFacts() {
     };
     const scoreText=phase==="pre"||h?.score==null||a?.score==null?"vs":String(h.score)+" – "+String(a.score);
     line.append(teamBlock(h,selectedMatch.teams?.home),element("strong","",scoreText),teamBlock(a,selectedMatch.teams?.away));
-    score.append(line,element("div","fact-meta",comp?.status?.type?.shortDetail||comp?.status?.type?.description||(selectedMatch.status==="upcoming"?"Scheduled":selectedMatch.status)||"Score not available yet."));
+    score.append(line,element("div","fact-meta",localizedStatus(comp,selectedMatch)));
   }
-  document.getElementById("matchFactsStatus").textContent=factsError||(factsTime?"Match facts by ESPN · Retrieved "+new Date(factsTime).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Loading match facts…");
+  document.getElementById("matchFactsStatus").textContent=tr(factsError)||(factsTime?tr("Match facts by ESPN · Retrieved {time}",{time:clockLabel(factsTime)}):tr("Loading match facts…"));
   const timeline=makeFactSection(timelinePage,"Match timeline");
   const items=Array.from(new Map(timelineRows(data).map(e=>[e.id,e])).values());
   if(!items.length) emptyFact(timeline,!data?"No timeline data available yet.":phase==="pre"?"Goals and cards will appear once the match begins.":Array.isArray(data.keyEvents)?"No goals or cards reported.":"Timeline not supplied by the source.");
   else items.forEach(e=>{
     const row=element("div","event-row"), info=element("div","event-name",e.name);
-    info.append(element("span","event-kind",[e.kind,e.team].filter(Boolean).join(" · ")));
+    info.append(element("span","event-kind",[tr(e.kind),e.team].filter(Boolean).join(" · ")));
     row.append(element("span","event-minute",e.minute),element("span","event-marker "+(e.kind==="Goal"?"goal":e.kind==="Red card"?"red":"")),info);
     timeline.append(row);
   });
@@ -2081,6 +2486,7 @@ async function loadMatchFacts(force=false) {
   return factsRunning;
 }
 
+renderLanguageStatic();
 renderFilters();
 renderStandings();
 restoreSchedule();
