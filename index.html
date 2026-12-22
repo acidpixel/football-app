@@ -1488,14 +1488,19 @@ function identifyFixture(event, rows) {
 async function findESPNFixture(event) {
   let center=new Date(event.starts_at||eventDay(event)+"T12:00:00Z");
   if(!Number.isFinite(+center)) return null;
-  const from=espnDate(new Date(+center-86400000)), to=espnDate(new Date(+center+86400000));
+  const dates=new Set([espnDate(center)]);
+  // ESPN's scoreboard accepts an individual date. Include the US Eastern
+  // calendar day if different from UTC, plus the device-local day when needed.
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(center);
+  const part=(type)=>parts.find(p=>p.type===type)?.value;
+  dates.add(part("year")+part("month")+part("day"));
+  dates.add(calendarKey(center).replace(/-/g,""));
   const leagues=lookupLeagues(event);
-  // Only try relevant competitions. No match is better than attaching another game's facts.
-  const results=await Promise.allSettled(leagues.map(async league=>{
-    const data=await espnFetch(ESPN_SITE+league+"/scoreboard?dates="+from+"-"+to+"&limit=1000");
+  const results=await Promise.allSettled(leagues.flatMap(league=>[...dates].map(async date=>{
+    const data=await espnFetch(ESPN_SITE+league+"/scoreboard?dates="+date);
     if(!Array.isArray(data.events)) throw Error("Invalid scoreboard");
     return identifyFixture(event,data.events).map(e=>({league,id:e.id,competition:e.competitions[0]}));
-  }));
+  })));
   if(leagues.length && results.every(r=>r.status==="rejected")) throw Error("Match feed unavailable");
   const matches=results.flatMap(r=>r.status==="fulfilled"?r.value:[]);
   const unique=[...new Map(matches.map(m=>[m.id,m])).values()];
