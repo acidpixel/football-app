@@ -264,6 +264,12 @@ let events = [];
 let activeFilter = "All";
 let loading = false;
 let selectedMatch = null;
+let lastScheduleUpdate = null;
+let showingSavedSchedule = false;
+let lastSchedulePartial = false;
+const SCHEDULE_CACHE_KEY = "matchday.schedule.v1";
+const SCHEDULE_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 12000;
 
 function normalize(value) {
   return String(value || "")
@@ -453,7 +459,7 @@ function renderMatches() {
       element(
         "span",
         live ? "status live" : "status",
-        live ? "● LIVE" : "UPCOMING"
+        live ? (showingSavedSchedule ? "LAST KNOWN LIVE" : "● LIVE") : "UPCOMING"
       )
     );
 
@@ -461,7 +467,7 @@ function renderMatches() {
     const middle = element("div");
 
     middle.append(
-      element("div", "kickoff", live ? "LIVE" : localTime(event)),
+      element("div", "kickoff", live && !showingSavedSchedule ? "LIVE" : localTime(event)),
       element("div", "vs", "VS")
     );
 
@@ -481,6 +487,119 @@ function renderMatches() {
     card.append(top, teams, button);
     container.append(card);
   });
+}
+
+function savedScheduleLabel() {
+  const saved = new Date(lastScheduleUpdate).toLocaleString([], {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+  });
+  return "Saved fixtures from " + saved +
+    (lastSchedulePartial ? " (partial schedule)" : "") +
+    " · Not current.";
+}
+
+function saveSchedule() {
+  try {
+    // Only store fixture display data, never stream or playback links.
+    const fixtures = events.map(e => ({
+      id: e.id, slug: e.slug, title: e.title, sport: e.sport,
+      tournament: e.tournament, starts_at: e.starts_at, status: e.status,
+      teams: e.teams
+    }));
+    localStorage.setItem(SCHEDULE_CACHE_KEY, JSON.stringify({
+      savedAt: lastScheduleUpdate, partial: lastSchedulePartial, events: fixtures
+    }));
+  } catch {
+    // Saving is optional; a storage failure must not break refresh.
+  }
+}
+
+function restoreSchedule() {
+  try {
+    const cache = JSON.parse(localStorage.getItem(SCHEDULE_CACHE_KEY) || "null");
+    if (!cache || !Array.isArray(cache.events) ||
+        !Number.isFinite(cache.savedAt) ||
+        cache.savedAt > Date.now() ||
+        Date.now() - cache.savedAt > SCHEDULE_CACHE_MAX_AGE) return;
+
+    events = cache.events.filter(event => event &&
+      event.sport === "football" &&
+      ["upcoming", "live"].includes(event.status) &&
+      classify(event).length &&
+      Number.isFinite(kickoff(event).getTime())
+    );
+    lastScheduleUpdate = cache.savedAt;
+    lastSchedulePartial = Boolean(cache.partial);
+    showingSavedSchedule = true;
+    document.getElementById("updated").textContent = savedScheduleLabel();
+    renderMatches();
+  } catch {
+    // If the saved schedule is unavailable, start from the live API instead.
+  }
+}
+
+function scheduleError(message, retryable = false) {
+  const error = new Error(message);
+  error.retryable = retryable;
+  return error;
+}
+
+async function requestSchedulePage(url) {
+  if (navigator.onLine === false) {
+    throw scheduleError("Your device reports that it is offline.");
+  }
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      let response;
+      try {
+        response = await fetch(url, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+      } catch (error) {
+        if (controller.signal.aborted) {
+          throw scheduleError("The schedule server took too long to respond.", true);
+        }
+        throw scheduleError(
+          "Cannot reach the schedule server (network, HTTPS or browser access error).",
+          true
+        );
+      }
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw scheduleError("Schedule request limit reached. Try again shortly.");
+        }
+        throw scheduleError("Schedule server returned HTTP " + response.status + ".",
+          response.status >= 500 && response.status <= 599);
+      }
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (error) {
+        if (controller.signal.aborted) {
+          throw scheduleError("The schedule response timed out.", true);
+        }
+        throw scheduleError("Schedule server returned an unreadable response.");
+      }
+
+      if (!data || !Array.isArray(data.events)) {
+        throw scheduleError(data && data.error === "invalid_query"
+          ? "The schedule server rejected the request (invalid_query)."
+          : "Schedule server returned an invalid response.");
+      }
+      return data;
+    } catch (error) {
+      if (!error.retryable || attempt === 1) throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+    await new Promise(resolve => setTimeout(resolve, 1200));
+  }
 }
 
 async function loadMatches() {
@@ -504,19 +623,7 @@ async function loadMatches() {
       // Use the API's default page size. The first page needs only the sport.
       if (page > 1) url.searchParams.set("page", String(page));
 
-      const response = await fetch(url, {
-        cache: "no-store"
-      });
-
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data.events)) {
-        throw new Error("Invalid schedule response");
-      }
+      const data = await requestSchedulePage(url);
 
       pages = Math.max(1, Number(data.pagination?.pages) || 1);
 
@@ -543,6 +650,11 @@ async function loadMatches() {
       (a, b) => kickoff(a) - kickoff(b)
     );
 
+    lastScheduleUpdate = Date.now();
+    lastSchedulePartial = page <= pages;
+    showingSavedSchedule = false;
+    saveSchedule();
+
     updated.textContent =
       events.length + " matches · Updated " +
       new Date().toLocaleTimeString([], {
@@ -551,9 +663,17 @@ async function loadMatches() {
       (page <= pages ? " · Partial schedule" : "");
 
   } catch (error) {
-    updated.textContent =
-      "Unable to refresh. " + error.message +
-      ". Tap Refresh to retry.";
+    if (lastScheduleUpdate !== null &&
+        Date.now() - lastScheduleUpdate <= SCHEDULE_CACHE_MAX_AGE) {
+      showingSavedSchedule = true;
+      updated.textContent = error.message + " " + savedScheduleLabel() +
+        " Tap Refresh to retry.";
+    } else {
+      events = [];
+      lastScheduleUpdate = null;
+      showingSavedSchedule = false;
+      updated.textContent = error.message + " Tap Refresh to retry.";
+    }
   } finally {
     loading = false;
     refresh.disabled = false;
@@ -580,6 +700,11 @@ function updatePlayer() {
 
   video.src = "about:blank";
   video.hidden = true;
+
+  if (showingSavedSchedule) {
+    status.textContent = "This fixture is from a saved schedule. Refresh to check current player availability.";
+    return;
+  }
 
   const minutes = (kickoff(event).getTime() - Date.now()) / 60000;
 
@@ -621,7 +746,12 @@ document.getElementById("reloadPlayer").onclick = async () => {
 };
 
 renderFilters();
+restoreSchedule();
 loadMatches();
+
+window.addEventListener("online", () => {
+  if (!document.hidden) loadMatches();
+});
 
 setInterval(() => {
   if (!document.hidden) loadMatches();
