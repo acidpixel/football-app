@@ -431,8 +431,8 @@ header { display:flex; align-items:center; gap:10px; justify-content:space-betwe
 @keyframes predictionIn { from { opacity:0; } to { opacity:1; } }
 @media(prefers-reduced-motion:reduce) { .prediction-fade-out,.prediction-fade-in { animation:none; } }
 .future-note { color:var(--muted);font-size:11px;line-height:1.5;margin:10px 0 3px; }
-/* Keep the same crest and flag; their shared button is the language switch. */
-.language-toggle { background:transparent; border:1px solid transparent; border-radius:9px; padding:4px 5px; min-height:44px; justify-content:center; }
+/* The Venezuela flag is the language switch. */
+.language-toggle { background:transparent; border:1px solid transparent; border-radius:9px; padding:4px 5px; min-height:44px; min-width:44px; justify-content:center; }
 .language-toggle[aria-pressed="true"] { background:#75304b55; border-color:var(--accent); }
 .language-toggle.corner-symbols { padding:3px 5px; min-height:44px; }
 .language-toggle.calendar-language { min-height:44px; flex-shrink:0; }
@@ -448,7 +448,6 @@ html[lang="es"] #pullIndicator, html[lang="es"] .pull-control { text-align:cente
 <header>
   <div class="brand">Juan’s <span>Soccer App</span></div>
   <button type="button" class="header-symbols language-toggle" aria-label="Switch to Spanish" aria-pressed="false" title="Cambiar a español">
-    <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" data-i18n-alt="FC Barcelona crest" onerror="this.hidden=true">
     <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" data-i18n-alt="Venezuela flag" onerror="this.hidden=true">
   </button>
 </header>
@@ -476,7 +475,6 @@ html[lang="es"] #pullIndicator, html[lang="es"] .pull-control { text-align:cente
     <button class="back" id="calendarBack" aria-label="Back to match feed" data-i18n-aria-label="Back to match feed" data-i18n="‹ Back">‹ Back</button>
     <h2 id="calendarTitle" tabindex="-1" data-i18n="Season Calendar">Season Calendar</h2>
     <button type="button" class="header-symbols language-toggle corner-symbols calendar-language" aria-label="Switch to Spanish" aria-pressed="false" title="Cambiar a español">
-          <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" data-i18n-alt="FC Barcelona crest" onerror="this.hidden=true">
           <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" data-i18n-alt="Venezuela flag" onerror="this.hidden=true">
         </button>
   </div>
@@ -505,7 +503,6 @@ html[lang="es"] #pullIndicator, html[lang="es"] .pull-control { text-align:cente
       <div class="corner-brand">
         <strong>Juan’s Soccer App</strong>
         <button type="button" class="header-symbols language-toggle corner-symbols" aria-label="Switch to Spanish" aria-pressed="false" title="Cambiar a español">
-          <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" data-i18n-alt="FC Barcelona crest" onerror="this.hidden=true">
           <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" data-i18n-alt="Venezuela flag" onerror="this.hidden=true">
         </button>
       </div>
@@ -599,7 +596,6 @@ const SPANISH = {
   "Lineups": "Alineaciones",
   "Odds": "Cuotas",
   "Score & status": "Marcador y estado",
-  "FC Barcelona crest": "Escudo del FC Barcelona",
   "Venezuela flag": "Bandera de Venezuela",
   "La Liga standings": "Clasificación de La Liga",
   "Pull to refresh": "Desliza hacia abajo para actualizar",
