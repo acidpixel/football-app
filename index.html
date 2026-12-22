@@ -250,6 +250,72 @@ footer {
   line-height: 1.6;
 }
 #reloadPlayer { margin-top: 12px; }
+[hidden] { display: none !important; }
+#updated:not(.show-status) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); margin: 0; white-space: nowrap;
+}
+.season-button {
+  width: 100%; background: #75304B; border: 1px solid #99516C;
+  border-radius: 13px; padding: 15px 16px; display: flex;
+  justify-content: center; align-items: center; gap: 11px;
+  font-weight: 750; font-size: 16px; margin-bottom: 15px;
+}
+.calendar-symbol {
+  position: relative; width: 18px; height: 17px; border: 2px solid currentColor;
+  border-radius: 3px; display: inline-block; flex-shrink: 0;
+}
+.calendar-symbol::before {
+  content: ""; position: absolute; top: 4px; left: 0; right: 0; border-top: 1.5px solid currentColor;
+}
+.calendar-symbol::after {
+  content: ""; position: absolute; top: -5px; left: 3px; width: 2px; height: 5px;
+  background: currentColor; box-shadow: 7px 0 currentColor;
+}
+.season-button .chevron { margin-left: auto; font-size: 22px; line-height: 1; }
+.season-button .button-caption { margin-right: auto; }
+#seasonCalendar { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(25px, env(safe-area-inset-bottom)); }
+.calendar-top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.calendar-top h2 { color: var(--accent); font-size: 23px; font-weight: 800; }
+.calendar-top .back { padding: 9px 12px; white-space: nowrap; }
+.calendar-nav { display: flex; align-items: center; gap: 9px; margin: 13px 0; }
+.calendar-nav h3 { flex: 1; text-align: center; margin: 0; font-size: 17px; }
+.calendar-nav button, .calendar-today {
+  border: 1px solid var(--border); background: var(--card); border-radius: 9px;
+  padding: 9px 12px; min-height: 40px;
+}
+.calendar-nav button { font-size: 22px; line-height: 1; width: 42px; }
+.calendar-today { font-size: 12px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-weekday { text-align: center; color: var(--muted); font-size: 11px; font-weight: 700; padding: 5px 0; }
+.calendar-day { background: var(--card); border: 1px solid var(--border); border-radius: 9px; min-height: 45px; padding: 4px; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.calendar-day[aria-pressed="true"] { background: #75304B; border-color: var(--accent); font-weight: 750; }
+.calendar-day.today:not([aria-pressed="true"]) { border-color: var(--accent); }
+.calendar-day:disabled { opacity: .38; }
+.calendar-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.calendar-day.has-matches .calendar-dot { background: var(--accent); }
+.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 20px 0 12px; }
+.calendar-toolbar h3 { color: #E1B8C8; font-size: 15px; margin: 0; }
+.calendar-toggle { color: var(--accent); border: 1px solid var(--border); background: var(--card); padding: 8px 10px; border-radius: 9px; font-size: 12px; white-space: nowrap; }
+.calendar-status, .calendar-coverage { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.calendar-status { margin: 12px 0; }
+.calendar-coverage { margin: 18px 0 0; }
+.calendar-source { color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; padding: 18px 0; }
+.calendar-fixture { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px 12px; margin: 8px 0; }
+.calendar-fixture .fixture-meta { color: #E1B8C8; font-size: 11px; line-height: 1.45; margin-bottom: 5px; }
+.calendar-fixture .fixture-title { color: #FFF7FA; font-size: 14px; font-weight: 650; line-height: 1.4; }
+.calendar-fixture .fixture-time { color: var(--accent); font-weight: 750; font-size: 12px; margin: 0 0 0 auto; text-align: right; min-width: 54px; }
+.calendar-fixture.match-available .fixture-time::after { content: "Details"; display: block; color: var(--muted); font-weight: 500; font-size: 10px; margin-top: 4px; }
+.calendar-detail { padding: 12px 14px; background: #301622; border: 1px solid var(--border); border-radius: 10px; margin: -3px 0 12px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+.calendar-list-date { font-size: 12px; color: #E1B8C8; margin: 18px 0 6px; font-weight: 700; }
+.calendar-empty { padding: 24px 5px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.55; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 350px) {
+  #seasonCalendar { padding-left: 12px; padding-right: 12px; }
+  .calendar-day { min-height: 39px; }
+  .calendar-top h2 { font-size: 20px; }
+}
+
 </style>
 </head>
 <body>
@@ -258,20 +324,44 @@ footer {
   <div class="brand">Juan’s <span>Soccer App</span></div>
 </header>
 
-<main>
+<main id="fixtureMain">
   <div id="pullIndicator" aria-live="off" aria-hidden="true">
     <span class="pull-ring"></span><span id="pullLabel">Pull to refresh</span>
   </div>
-  <div class="toolbar">
-    <h2>Fixtures</h2>
-    <button class="sr-only" id="refresh" aria-label="Refresh fixtures">Refresh fixtures</button>
-  </div>
+  <button class="season-button" id="openCalendar" aria-label="Open Season Calendar">
+    <span class="calendar-symbol" aria-hidden="true"></span><span class="button-caption">Season Calendar</span><span class="chevron" aria-hidden="true">›</span>
+  </button>
+  <button class="sr-only" id="refresh" aria-label="Refresh fixtures">Refresh fixtures</button>
   <div id="updated" role="status" aria-live="polite">Loading fixtures...</div>
   <div class="filters" id="filters"></div>
   <div id="matches"></div>
 </main>
 
 <footer>Juan’s Soccer App · Schedule data by Sportsbite</footer>
+
+<main id="seasonCalendar" hidden aria-labelledby="calendarTitle">
+  <div class="calendar-top">
+    <button class="back" id="calendarBack" aria-label="Back to match feed">‹ Back</button>
+    <h2 id="calendarTitle" tabindex="-1">Season Calendar</h2>
+  </div>
+  <div class="filters" id="calendarFilters" aria-label="Calendar competitions"></div>
+  <div class="calendar-nav">
+    <button id="calendarPrev" aria-label="Previous month">‹</button>
+    <h3 id="calendarMonth" aria-live="polite"></h3>
+    <button id="calendarNext" aria-label="Next month">›</button>
+    <button id="calendarToday" class="calendar-today">Today</button>
+  </div>
+  <div class="calendar-grid" id="calendarGrid" aria-label="Month calendar"></div>
+  <div class="calendar-toolbar">
+    <h3 id="calendarDayTitle"></h3>
+    <button id="calendarMode" class="calendar-toggle" aria-pressed="false">All month</button>
+  </div>
+  <div id="calendarStatus" class="calendar-status" role="status" aria-live="polite" hidden></div>
+  <div id="calendarAgenda"></div>
+  <p class="calendar-coverage" id="calendarCoverage">Only published fixtures are shown. Some dates and times may change. MLS and national-team coverage may be incomplete; near-term matches are included from the match feed.</p>
+  <div class="calendar-source">Season schedules: InMyCal (inmycal.com) · OpenFootball fallback · Match feed: Sportsbite</div>
+</main>
+
 
 <div id="player">
   <div class="player-header">
@@ -301,6 +391,7 @@ const categories = [
   "Premier League",
   "Champions League",
   "MLS",
+  "Venezuela",
   "South America",
   "USMNT"
 ];
@@ -375,9 +466,13 @@ function classify(event) {
 
   if (teams.some(t =>
     ["usa", "united states", "usmnt",
-     "united states of america", "usa men"].includes(t)
+     "united states of america", "usa men", "united states men"].includes(t)
   )) {
     result.push("USMNT");
+  }
+
+  if (teams.some(t => t === "venezuela")) {
+    result.push("Venezuela");
   }
 
   if (teams.some(t => southAmerica.includes(t))) {
@@ -583,6 +678,7 @@ function restoreSchedule() {
     lastSchedulePartial = Boolean(cache.partial);
     showingSavedSchedule = true;
     document.getElementById("updated").textContent = savedScheduleLabel();
+    document.getElementById("updated").classList.add("show-status");
     renderMatches();
   } catch {
     // If the saved schedule is unavailable, start from the live API instead.
@@ -662,6 +758,7 @@ async function loadMatches() {
 
   refresh.disabled = true;
   updated.textContent = "Refreshing fixtures...";
+  updated.classList.remove("show-status");
 
   try {
     const collected = new Map();
@@ -712,8 +809,10 @@ async function loadMatches() {
         hour: "numeric", minute: "2-digit"
       }) +
       (page <= pages ? " · Partial schedule" : "");
+    updated.classList.toggle("show-status",lastSchedulePartial);
 
   } catch (error) {
+    updated.classList.add("show-status");
     if (lastScheduleUpdate !== null &&
         Date.now() - lastScheduleUpdate <= SCHEDULE_CACHE_MAX_AGE) {
       showingSavedSchedule = true;
@@ -729,6 +828,7 @@ async function loadMatches() {
     loading = false;
     refresh.disabled = false;
     renderMatches();
+    if (calendarOpen) renderCalendar();
   }
 }
 
@@ -812,14 +912,14 @@ function resetPull() {
 document.addEventListener("touchstart", event => {
   if (pullRefreshing) return;
   resetPull();
-  if (loading || selectedMatch || event.touches.length !== 1 || !atTop()) return;
+  if (calendarOpen || loading || selectedMatch || event.touches.length !== 1 || !atTop()) return;
   const touch = event.touches[0];
   pullStart = { x: touch.clientX, y: touch.clientY };
 }, { passive: true });
 
 document.addEventListener("touchmove", event => {
   if (!pullStart) return;
-  if (loading || selectedMatch || event.touches.length !== 1 || !atTop()) {
+  if (calendarOpen || loading || selectedMatch || event.touches.length !== 1 || !atTop()) {
     resetPull();
     return;
   }
@@ -845,7 +945,7 @@ document.addEventListener("touchmove", event => {
 
 document.addEventListener("touchend", async () => {
   if (!pullStart) return;
-  const shouldRefresh = pullDistance >= PULL_THRESHOLD && !loading && !selectedMatch;
+  const shouldRefresh = pullDistance >= PULL_THRESHOLD && !loading && !selectedMatch && !calendarOpen;
   if (!shouldRefresh) {
     resetPull();
     return;
@@ -877,20 +977,370 @@ document.getElementById("reloadPlayer").onclick = async () => {
   updatePlayer();
 };
 
+// Season planning is independent of match playback and never imports stream URLs.
+const CALENDAR_API = "https://inmycal.com/api/v1/events";
+const CALENDAR_COMPETITIONS = "premier-league,la-liga,champions-league,mls,copa-del-rey,nations";
+const CALENDAR_CACHE_PREFIX = "juan.soccer.calendar.v1.";
+const CALENDAR_CACHE_AGE = 30 * 60 * 1000;
+const CALENDAR_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const CALENDAR_FILTERS = categories.filter(c => c !== "Live");
+const calendarEl = document.getElementById("seasonCalendar");
+let calendarOpen = false;
+let calendarScroll = 0;
+let calendarFilter = "All";
+let calendarMonth = null;
+let calendarDay = null;
+let calendarListMode = false;
+let calendarRequest = 0;
+let calendarSourceEvents = [];
+let calendarMessage = "";
+let calendarPending = false;
+let calendarAutoSelect = false;
+let calendarLastRequested = 0;
+let calendarDetailId = null;
+const calendarCache = new Map();
+const fallbackSeasons = new Map();
+
+function calendarKey(date) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+}
+function dayDate(key) {
+  const [y,m,d] = key.split("-").map(Number);
+  return new Date(y,m-1,d,12);
+}
+function monthStart(date) { return new Date(date.getFullYear(),date.getMonth(),1,12); }
+function monthOffset(date, offset) { return new Date(date.getFullYear(),date.getMonth()+offset,1,12); }
+function todayKey() { return calendarKey(new Date()); }
+function calendarMonthKey(date) { return calendarKey(date).slice(0,7); }
+function monthEvents(key) { return key && key.slice(0,7) === calendarMonthKey(calendarMonth); }
+function dateLabel(key) {
+  return dayDate(key).toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
+}
+function validDay(key) {
+  return typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) &&
+    Number.isFinite(dayDate(key).getTime()) && calendarKey(dayDate(key)) === key;
+}
+function eventDay(event) {
+  const ms = Date.parse(event.starts_at || "");
+  return Number.isFinite(ms) ? calendarKey(new Date(ms)) : event.calendarDate;
+}
+function calendarTime(event) {
+  return Number.isFinite(Date.parse(event.starts_at || "")) ? localTime(event) : "Time TBD";
+}
+function seasonEvent(raw) {
+  if (!raw || !raw.home?.name || !raw.away?.name ||
+      !["scheduled","upcoming","live","timed"].includes(String(raw.status).toLowerCase())) return null;
+  const isTimed = !raw.allDay && Number.isFinite(Date.parse(raw.start || ""));
+  if (!isTimed && !validDay(raw.date)) return null;
+  const league = raw.competition === "nations" ? (raw.competitionName || "International") :
+    ({"premier-league":"Premier League","la-liga":"La Liga","champions-league":"Champions League",
+      "mls":"MLS","copa-del-rey":"Copa del Rey"}[raw.competition]);
+  if (!league) return null;
+  const out = {
+    id: "season:" + String(raw.uid || [raw.competition,raw.date,raw.home.name,raw.away.name].join(":")),
+    title: raw.home.name + " vs. " + raw.away.name,
+    sport: "football", tournament: {name: league, logo: null},
+    teams: {home:{name:raw.home.name},away:{name:raw.away.name}},
+    starts_at: isTimed ? raw.start : null, calendarDate: raw.date,
+    round: typeof raw.round === "string" ? raw.round : "",
+    venue: typeof raw.venue === "string" ? raw.venue : "",
+    note: !isTimed ? "Kickoff time has not been confirmed." : "",
+    status: "upcoming", source: "InMyCal"
+  };
+  // Barcelona cup matches only; other cup fixtures aren't in Juan's preferences.
+  return classify(out).length ? out : null;
+}
+function teamKey(name) {
+  const key = normalize(name).replace(/\b(fc|cf|afc|rcd|ca|cd|sc|ud|sd|ac|club de futbol)\b/g," ").replace(/\s+/g," ").trim();
+  const aliases = {
+    "barcelona":"barcelona", "tottenham hotspur":"tottenham", "spurs":"tottenham",
+    "brighton hove albion":"brighton", "brighton and hove albion":"brighton",
+    "man utd":"manchester united","man city":"manchester city",
+    "newcastle":"newcastle united","west ham":"west ham united",
+    "wolverhampton wanderers":"wolves","wolverhampton":"wolves",
+    "nottingham forest":"nottingham forest","nottm forest":"nottingham forest",
+    "athletic bilbao":"athletic","athletic club":"athletic",
+    "atletico de madrid":"atletico madrid","atleti":"atletico madrid",
+    "espanyol de barcelona":"espanyol","celta de vigo":"celta vigo","celta":"celta vigo",
+    "real sociedad de futbol":"real sociedad","deportivo alaves":"alaves",
+    "getafe":"getafe", "elche":"elche", "real betis balompie":"real betis",
+    "deportivo de la coruna":"deportivo la coruna","depor":"deportivo la coruna",
+    "usa":"united states","usmnt":"united states","united states of america":"united states",
+    "brasil":"brazil"
+  };
+  return aliases[key] || key;
+}
+function competitionKey(event) {
+  return ["Premier League","La Liga","Champions League","MLS"].find(c => classify(event).includes(c)) ||
+    normalize(event.tournament?.name);
+}
+function sameFixture(a,b) {
+  if (competitionKey(a) !== competitionKey(b) ||
+      teamKey(a.teams?.home?.name) !== teamKey(b.teams?.home?.name) ||
+      teamKey(a.teams?.away?.name) !== teamKey(b.teams?.away?.name)) return false;
+  const ad=eventDay(a),bd=eventDay(b);
+  return validDay(ad) && validDay(bd) && Math.abs(dayDate(ad)-dayDate(bd)) <= 36*60*60*1000;
+}
+function filteredCalendarEvents() {
+  const merged = [];
+  const near = events.filter(e => validDay(eventDay(e)) && eventDay(e) >= todayKey());
+  for (const e of calendarSourceEvents) {
+    if (!validDay(eventDay(e)) || eventDay(e) < todayKey()) continue;
+    const current = near.find(n => sameFixture(n,e));
+    const item = current && !showingSavedSchedule
+      ? {...e, ...current, source: e.source, calendarMatch: current}
+      : {...e, calendarMatch: current || null};
+    if (!merged.some(m=>m.id===item.id || sameFixture(m,item))) merged.push(item);
+  }
+  for (const e of near) {
+    if (!merged.some(m => sameFixture(m,e))) merged.push({...e,source:"Sportsbite",calendarMatch:e});
+  }
+  return merged.filter(e => monthEvents(eventDay(e)) &&
+    (calendarFilter === "All" || classify(e).includes(calendarFilter)))
+    .sort((a,b)=>eventDay(a).localeCompare(eventDay(b)) ||
+      (Date.parse(a.starts_at || "") || Infinity)-(Date.parse(b.starts_at || "") || Infinity) ||
+      a.title.localeCompare(b.title));
+}
+async function calendarFetch(url) {
+  const controller = new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
+  try {
+    const response = await fetch(url,{signal:controller.signal,cache:"no-cache"});
+    if (!response.ok) throw new Error("HTTP "+response.status);
+    return await response.json();
+  } finally { clearTimeout(timer); }
+}
+function readCalendarCache(key) {
+  if (calendarCache.has(key)) return calendarCache.get(key);
+  try {
+    const value=JSON.parse(localStorage.getItem(CALENDAR_CACHE_PREFIX+key)||"null");
+    if (value && Array.isArray(value.events) && Number.isFinite(value.savedAt) &&
+        Date.now()-value.savedAt >= 0 && Date.now()-value.savedAt <= CALENDAR_MAX_AGE) {
+      calendarCache.set(key,value); return value;
+    }
+  } catch {}
+  return null;
+}
+function saveCalendarCache(key, fixtures) {
+  const value={savedAt:Date.now(),events:fixtures};
+  calendarCache.set(key,value);
+  try {
+    localStorage.setItem(CALENDAR_CACHE_PREFIX+key,JSON.stringify(value));
+    // Keep at most the current rolling range, avoiding indefinitely growing storage.
+    for(let i=localStorage.length-1;i>=0;i--) {
+      const name=localStorage.key(i);
+      if (name?.startsWith(CALENDAR_CACHE_PREFIX)) {
+        const stored=JSON.parse(localStorage.getItem(name)||"null");
+        if (!stored || Date.now()-stored.savedAt>CALENDAR_MAX_AGE) localStorage.removeItem(name);
+      }
+    }
+  } catch {}
+}
+async function openFootballFallback(month) {
+  const firstYear=month.getMonth()>=6 ? month.getFullYear():month.getFullYear()-1;
+  const season=firstYear+"-"+String(firstYear+1).slice(-2);
+  if (!fallbackSeasons.has(season)) {
+    const feeds=[["en.1.json","Premier League"],["es.1.json","La Liga"]];
+    fallbackSeasons.set(season,Promise.allSettled(feeds.map(async ([file,league])=>{
+      const json=await calendarFetch("https://raw.githubusercontent.com/openfootball/football.json/master/"+season+"/"+file);
+      if(!Array.isArray(json.matches)) throw new Error("Invalid fixture list");
+      return json.matches.filter(m=>validDay(m.date)&&m.team1&&m.team2&&!m.score?.ft).map(m=>({
+        id:"openfootball:"+league+":"+m.date+":"+m.team1+":"+m.team2,
+        title:m.team1+" vs. "+m.team2, sport:"football", status:"upcoming",
+        tournament:{name:league}, teams:{home:{name:m.team1},away:{name:m.team2}},
+        starts_at:null,calendarDate:m.date,round:m.round||"",source:"OpenFootball",
+        note:"This backup feed provides a fixture date; kickoff time is not verified."
+      }));
+    })));
+  }
+  const results=await fallbackSeasons.get(season);
+  const ok=results.filter(r=>r.status==="fulfilled");
+  if(ok.length!==2) fallbackSeasons.delete(season);
+  if(!ok.length) throw new Error("Backup calendar unavailable");
+  return ok.flatMap(r=>r.value).filter(e => e.calendarDate.slice(0,7)===calendarMonthKey(month));
+}
+async function loadCalendarMonth() {
+  const request=++calendarRequest, month=new Date(calendarMonth), key=calendarMonthKey(month);
+  const cached=readCalendarCache(key);
+  calendarSourceEvents=cached?.events||[];
+  calendarMessage=cached && Date.now()-cached.savedAt>CALENDAR_CACHE_AGE ? "Updating saved season fixtures…" : "";
+  calendarPending=!cached || Date.now()-cached.savedAt>CALENDAR_CACHE_AGE;
+  if(!calendarPending) { calendarLastRequested=Date.now(); renderCalendar(); return; }
+  calendarMessage=calendarMessage || "Loading season fixtures…";
+  renderCalendar();
+  const from = new Date(month.getFullYear(),month.getMonth(),0,12);
+  const to = new Date(month.getFullYear(),month.getMonth()+1,1,12);
+  try {
+    const url=new URL(CALENDAR_API);
+    url.searchParams.set("competition",CALENDAR_COMPETITIONS);
+    url.searchParams.set("from",calendarKey(from));
+    url.searchParams.set("to",calendarKey(to));
+    url.searchParams.set("limit","1000");
+    const data=await calendarFetch(url);
+    if(!Array.isArray(data.events)) throw new Error("Invalid season response");
+    if(data.events.length && !data.events.some(e=>e?.home?.name && e?.away?.name && e?.competition)) throw new Error("Unknown response format");
+    const fixtures=data.events.map(seasonEvent).filter(Boolean);
+    saveCalendarCache(key,fixtures);
+    if(request!==calendarRequest) return;
+    calendarSourceEvents=fixtures;
+    calendarMessage=data.events.length>=1000?"This month's schedule may be incomplete.":"";
+    calendarLastRequested=Date.now();
+  } catch {
+    if(request!==calendarRequest) return;
+    if(cached) {
+      calendarMessage="Season server unavailable — showing saved fixtures and the match feed.";
+    } else {
+      try {
+        const fixtures=await openFootballFallback(month);
+        if(request!==calendarRequest) return;
+        calendarSourceEvents=fixtures;
+        calendarMessage="Season server unavailable — showing backup league dates and the match feed.";
+      } catch {
+        if(request!==calendarRequest) return;
+        calendarMessage="Season server unavailable — showing only fixtures from the match feed.";
+      }
+    }
+  } finally {
+    if(request===calendarRequest) {
+      calendarPending=false; renderCalendar();
+    }
+  }
+}
+function renderCalendarFilters() {
+  const container=document.getElementById("calendarFilters");
+  container.replaceChildren();
+  CALENDAR_FILTERS.forEach(c=>{
+    const b=element("button","filter"+(c===calendarFilter?" active":""),c);
+    b.setAttribute("aria-pressed",String(c===calendarFilter));
+    b.onclick=()=>{calendarFilter=c;calendarDetailId=null;calendarAutoSelect=true;renderCalendarFilters();renderCalendar();};
+    container.append(b);
+  });
+  container.querySelector(".active")?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function renderCalendar() {
+  if(!calendarOpen || !calendarMonth) return;
+  const filtered=filteredCalendarEvents(), counts=new Map();
+  filtered.forEach(e=>counts.set(eventDay(e),(counts.get(eventDay(e))||0)+1));
+  if(calendarAutoSelect&&!calendarPending) {
+    if(!counts.has(calendarDay)&&filtered.length) calendarDay=eventDay(filtered[0]);
+    calendarAutoSelect=false;
+  }
+  const now=monthStart(new Date());
+  document.getElementById("calendarMonth").textContent=calendarMonth.toLocaleDateString([],{month:"long",year:"numeric"});
+  document.getElementById("calendarPrev").disabled=calendarMonth<=now;
+  document.getElementById("calendarNext").disabled=calendarMonth>=monthOffset(now,12);
+  const grid=document.getElementById("calendarGrid");
+  grid.replaceChildren();
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>grid.append(element("div","calendar-weekday",d)));
+  for(let blank=0;blank<calendarMonth.getDay();blank++) grid.append(element("div"));
+  const total=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
+  for(let d=1;d<=total;d++) {
+    const key=calendarKey(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),d,12));
+    const n=counts.get(key)||0;
+    const b=element("button","calendar-day"+(n?" has-matches":"")+(key===todayKey()?" today":""));
+    b.disabled=key<todayKey();
+    b.setAttribute("aria-label",dateLabel(key)+", "+n+(n===1?" match":" matches"));
+    b.setAttribute("aria-pressed",String(key===calendarDay));
+    if(key===todayKey()) b.setAttribute("aria-current","date");
+    b.append(element("span","",d),element("span","calendar-dot"));
+    b.onclick=()=>{calendarDay=key;calendarListMode=false;calendarDetailId=null;renderCalendar();};
+    grid.append(b);
+  }
+  const status=document.getElementById("calendarStatus");
+  status.textContent=calendarMessage;
+  status.hidden=!calendarMessage;
+  const mode=document.getElementById("calendarMode");
+  mode.textContent=calendarListMode?"Selected day":"All month";
+  mode.setAttribute("aria-pressed",String(calendarListMode));
+  document.getElementById("calendarDayTitle").textContent=calendarListMode?"All upcoming fixtures":dateLabel(calendarDay);
+  const agenda=document.getElementById("calendarAgenda");
+  agenda.replaceChildren();
+  const shown=calendarListMode?filtered:filtered.filter(e=>eventDay(e)===calendarDay);
+  if(!shown.length) {
+    agenda.append(element("div","calendar-empty",calendarPending?"Loading published fixtures…":"No published fixtures from the available sources for this selection."));
+    return;
+  }
+  let previous="";
+  shown.forEach(e=>{
+    if(calendarListMode&&eventDay(e)!==previous) {
+      previous=eventDay(e); agenda.append(element("div","calendar-list-date",dateLabel(previous)));
+    }
+    const row=element("button","calendar-fixture"+(e.calendarMatch?" match-available":""));
+    const info=element("div");
+    info.append(element("div","fixture-meta",e.tournament?.name||"Football"),
+      element("div","fixture-title",e.title));
+    const time=element("div","fixture-time",e.status==="live"&&!showingSavedSchedule?"LIVE":calendarTime(e));
+    row.append(info,time);
+    if(!e.calendarMatch) row.setAttribute("aria-expanded",String(calendarDetailId===e.id));
+    row.onclick=()=>{
+      if(e.calendarMatch) { openPlayer(e.calendarMatch); return; }
+      calendarDetailId=calendarDetailId===e.id?null:e.id;renderCalendar();
+    };
+    agenda.append(row);
+    if(calendarDetailId===e.id) {
+      const detail=element("div","calendar-detail");
+      detail.textContent=[dateLabel(eventDay(e))+" · "+calendarTime(e),e.round,e.venue,e.note,
+        "Match details will be available when this fixture appears in the match feed.","Source: "+e.source].filter(Boolean).join(" · ");
+      agenda.append(detail);
+    }
+  });
+}
+function setCalendarMonth(date, selectedDay) {
+  calendarMonth=monthStart(date);
+  calendarDay=selectedDay||calendarKey(calendarMonth);
+  if(calendarDay<todayKey()) calendarDay=todayKey();
+  calendarDetailId=null;
+  calendarAutoSelect=!selectedDay;
+  loadCalendarMonth();
+}
+function openCalendar() {
+  calendarScroll=window.scrollY;
+  calendarOpen=true;
+  resetPull();
+  document.getElementById("fixtureMain").hidden=true;
+  document.querySelector("header").hidden=true;
+  document.querySelector("footer").hidden=true;
+  calendarEl.hidden=false;
+  calendarFilter="All";
+  calendarListMode=false;
+  renderCalendarFilters();
+  setCalendarMonth(new Date());
+  window.scrollTo(0,0);
+  document.getElementById("calendarTitle").focus({preventScroll:true});
+}
+function closeCalendar() {
+  calendarOpen=false;
+  calendarRequest++;
+  calendarEl.hidden=true;
+  document.getElementById("fixtureMain").hidden=false;
+  document.querySelector("header").hidden=false;
+  document.querySelector("footer").hidden=false;
+  window.scrollTo(0,calendarScroll);
+  document.getElementById("openCalendar").focus({preventScroll:true});
+}
+document.getElementById("openCalendar").onclick=openCalendar;
+document.getElementById("calendarBack").onclick=closeCalendar;
+document.getElementById("calendarPrev").onclick=()=>setCalendarMonth(monthOffset(calendarMonth,-1));
+document.getElementById("calendarNext").onclick=()=>setCalendarMonth(monthOffset(calendarMonth,1));
+document.getElementById("calendarToday").onclick=()=>{calendarListMode=false;setCalendarMonth(new Date(),todayKey());};
+document.getElementById("calendarMode").onclick=()=>{calendarListMode=!calendarListMode;calendarDetailId=null;renderCalendar();};
+function refreshOpenCalendar() {
+  if(calendarOpen&&!calendarPending && Date.now()-calendarLastRequested>CALENDAR_CACHE_AGE) loadCalendarMonth();
+}
+
 renderFilters();
 restoreSchedule();
 loadMatches();
 
 window.addEventListener("online", () => {
-  if (!document.hidden) loadMatches();
+  if (!document.hidden) { loadMatches(); refreshOpenCalendar(); }
 });
 
 setInterval(() => {
-  if (!document.hidden) loadMatches();
+  if (!document.hidden) { loadMatches(); refreshOpenCalendar(); }
 }, 300000);
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) loadMatches();
+  if (!document.hidden) { loadMatches(); refreshOpenCalendar(); }
 });
 </script>
 </body>
