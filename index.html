@@ -414,6 +414,23 @@ header { display:flex; align-items:center; gap:10px; justify-content:space-betwe
 .standings-group-tabs { display:flex;gap:6px;flex-wrap:wrap;margin:9px 4px 0; }
 .standings-group-tabs .filter { flex:1;min-width:0;padding:8px 7px; }
 .standings-season { margin:8px 4px; }
+
+.corner-brand { display:flex; flex:0 1 auto; min-width:0; flex-direction:column; align-items:flex-end; gap:4px; }
+.corner-brand strong { line-height:1.25; overflow-wrap:break-word; }
+.corner-symbols { gap:5px; justify-content:flex-end; }
+.corner-symbols img { width:18px;height:18px; }
+.corner-symbols .flag { width:18px;height:13px; border-radius:2px; }
+.player-header .back { flex:0 0 auto; }
+.prediction-option { display:grid; place-items:center; min-height:80px; width:100%; min-width:0; font:inherit; color:#FFF7FA; cursor:pointer; }
+.prediction-option:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
+.odds-cell.prediction-selected { background:#6D294655;border:2px solid var(--accent); padding:8px 4px; }
+.odds-cell.prediction-selected strong { color:var(--accent); }
+.prediction-fade-out { animation:predictionOut 120ms ease-in forwards; pointer-events:none; }
+.prediction-fade-in { animation:predictionIn 170ms ease-out; }
+@keyframes predictionOut { from { opacity:1; } to { opacity:0; } }
+@keyframes predictionIn { from { opacity:0; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .prediction-fade-out,.prediction-fade-in { animation:none; } }
+.future-note { color:var(--muted);font-size:11px;line-height:1.5;margin:10px 0 3px; }
 </style>
 </head>
 <body>
@@ -471,7 +488,13 @@ header { display:flex; align-items:center; gap:10px; justify-content:space-betwe
   <div class="player-content">
     <div class="player-header">
       <button class="back" id="back" aria-label="Back to fixtures">‹ Back</button>
-      <strong>Juan’s Soccer App</strong>
+      <div class="corner-brand">
+        <strong>Juan’s Soccer App</strong>
+        <div class="header-symbols corner-symbols">
+          <img src="https://a.espncdn.com/i/teamlogos/soccer/500/83.png" alt="FC Barcelona crest" onerror="this.hidden=true">
+          <img class="flag" src="https://flagcdn.com/w80/ve.png" alt="Venezuela flag" onerror="this.hidden=true">
+        </div>
+      </div>
     </div>
     <div id="matchPull" class="pull-control" aria-hidden="true"><span class="pull-ring"></span><span>Pull to refresh</span></div>
     <div class="video-shell" id="videoShell">
@@ -482,7 +505,7 @@ header { display:flex; align-items:center; gap:10px; justify-content:space-betwe
     <div class="player-info">
       <h2 id="playerName"></h2>
       <p id="matchContext"></p>
-      <p id="playerStatus" role="status"></p>
+
       <div class="player-actions">
         <button class="refresh" id="fullscreenPlayer" hidden>Full screen</button>
         <button class="refresh" id="reloadPlayer">Reload player</button>
@@ -674,6 +697,7 @@ function renderFilters() {
       renderMatches();
       renderStandings();
       if (hasStandings(category)) loadStandings();
+      loadUpcomingFixtures(category);
     };
 
     button.setAttribute("aria-pressed",String(category===activeFilter));
@@ -695,25 +719,21 @@ function renderMatches() {
   const container = document.getElementById("matches");
   container.replaceChildren();
 
-  const filtered = events.filter(event => {
-    if (activeFilter === "All") return true;
-    if (activeFilter === "Live") return event.status === "live";
-    return classify(event).includes(activeFilter);
-  });
-
+  const filtered=displayedFixtures(activeFilter);
+  const future=activeFilter==="Live"?null:futureState(activeFilter);
   if (!filtered.length) {
-    container.append(element(
-      "div", "empty",
-      loading ? "Loading fixtures..." :
-      "No matching fixtures currently available."
-    ));
+    const message=loading||future?.running?"Loading upcoming fixtures…":future?.error?"Couldn’t load upcoming fixtures. Pull down to retry.":"No upcoming fixtures have been published yet.";
+    container.append(element("div","empty",message));
     return;
+  }
+  if(future?.used&&filtered.some(e=>e.source&&e.source!=="Sportsbite")) {
+    container.append(element("p","future-note",future.error?"Using the last retrieved upcoming fixtures. Pull down to retry.":"Upcoming fixtures · Scheduled matches may not have a player available yet."));
   }
 
   let previousDate = "";
 
   filtered.forEach(event => {
-    const date = localDate(event);
+    const date = dateLabel(eventDay(event));
 
     if (date !== previousDate) {
       container.append(element("div", "date", date));
@@ -744,7 +764,7 @@ function renderMatches() {
     const middle = element("div");
 
     middle.append(
-      element("div", "kickoff", live && !showingSavedSchedule ? "LIVE" : localTime(event)),
+      element("div", "kickoff", live && !showingSavedSchedule ? "LIVE" : calendarTime(event)),
       element("div", "vs", "VS")
     );
 
@@ -967,6 +987,7 @@ async function performLoadMatches() {
     renderMatches();
     if (calendarOpen) renderCalendar();
     if(selectedMatch) updatePlayer();
+    if(!calendarOpen&&!selectedMatch)loadUpcomingFixtures(activeFilter);
   }
 }
 
@@ -990,15 +1011,15 @@ function showVideoMessage(message) {
   video.hidden=true;
   document.getElementById("videoPlaceholder").hidden=false;
   document.getElementById("videoPlaceholderText").textContent=message;
-  document.getElementById("playerStatus").textContent=message;
   document.getElementById("fullscreenPlayer").hidden=true;
   exitExpandedPlayer();
 }
 function updatePlayer(force=false) {
   if(!selectedMatch)return;
-  const event=events.find(e=>e.id===selectedMatch.id)||selectedMatch;
+  const fresh=currentFeedMatch(selectedMatch);
+  const event=fresh||selectedMatch;
   const video=document.getElementById("video");
-  if(showingSavedSchedule && !event.source) {
+  if(showingSavedSchedule && !fresh && !event.source) {
     showVideoMessage("Saved fixture. Pull down to check current availability.");return;
   }
   if(!Number.isFinite(Date.parse(event.starts_at||""))) {
@@ -1009,13 +1030,12 @@ function updatePlayer(force=false) {
     showVideoMessage("Kickoff: "+localDate(event)+" at "+localTime(event)+". Check back closer to kickoff.");return;
   }
   // Preserve the existing authorization gate. Do not use unverified embed URLs.
-  const authorizedEmbed=safeURL(event.authorized_embed_url);
+  const authorizedEmbed=fresh?safeURL(fresh.authorized_embed_url):"";
   if(!authorizedEmbed) {showVideoMessage("No verified authorized stream available for this match.");return;}
   document.getElementById("videoPlaceholder").hidden=true;
   video.hidden=false;
   if(force||video.getAttribute("src")!==authorizedEmbed)video.src=authorizedEmbed;
   document.getElementById("fullscreenPlayer").hidden=false;
-  document.getElementById("playerStatus").textContent="Match player";
 }
 function exitExpandedPlayer() {
   const shell=document.getElementById("videoShell");
@@ -1064,7 +1084,11 @@ async function refreshSurface(surface=currentSurface()) {
   if(surface==="calendar") await Promise.allSettled([loadMatches(),loadCalendarMonth(true)]);
   else if(surface==="match") {
     await Promise.allSettled([loadMatches(),loadMatchFacts(true)]);updatePlayer();
-  } else await Promise.allSettled([loadMatches(),...(hasStandings(activeFilter)?[loadStandings(true)]:[])]);
+  } else {
+    const category=activeFilter;
+    await Promise.allSettled([loadMatches(),...(hasStandings(category)?[loadStandings(true)]:[])]);
+    await loadUpcomingFixtures(category,true);
+  }
 }
 document.addEventListener("touchstart",event=>{
   if(pullRefreshing)return;
@@ -1465,7 +1489,7 @@ const LOOKUP_LEAGUES = {
   "supercopa de espana":"esp.super_cup","spanish super cup":"esp.super_cup","supercopa":"esp.super_cup",
   "uefa europa league":"uefa.europa","europa league":"uefa.europa","uefa super cup":"uefa.super_cup",
   "fifa club world cup":"fifa.cwc","club world cup":"fifa.cwc",
-  "international friendly":"fifa.friendly","international friendlies":"fifa.friendly","friendlies":"fifa.friendly",
+  "international friendly":"fifa.friendly","international friendlies":"fifa.friendly","friendlies":"fifa.friendly","fifa international friendly":"fifa.friendly",
   "friendly":"fifa.friendly","fifa world cup":"fifa.world","world cup":"fifa.world",
   "copa america":"conmebol.america","concacaf gold cup":"concacaf.gold","gold cup":"concacaf.gold",
   "concacaf nations league":"concacaf.nations.league","uefa nations league":"uefa.nations",
@@ -1509,6 +1533,8 @@ function identifyFixture(event, rows) {
   });
 }
 async function findESPNFixture(event) {
+  if(event.espnLeague&&Object.hasOwn(FUTURE_COMPETITIONS,event.espnLeague)&&event.espnFixtureId)
+    return {league:event.espnLeague,id:event.espnFixtureId,competition:event.espnCompetition};
   let center=new Date(event.starts_at||eventDay(event)+"T12:00:00Z");
   if(!Number.isFinite(+center)) return null;
   const dates=new Set([espnDate(center)]);
@@ -1528,6 +1554,181 @@ async function findESPNFixture(event) {
   const matches=results.flatMap(r=>r.status==="fulfilled"?r.value:[]);
   const unique=[...new Map(matches.map(m=>[m.id,m])).values()];
   return unique.length===1?unique[0]:null;
+}
+
+// Upcoming fixtures from ESPN's year scoreboard, supplemented by the season calendar.
+// This data supplies scheduling and match facts only; playback must come from a
+// freshly matched event in the existing authorized player feed.
+const FUTURE_LIMIT=12, FUTURE_CACHE_AGE=15*60*1000;
+const futureStates=new Map(), futureFeeds=new Map();
+const FUTURE_COMPETITIONS={
+  "eng.1":"Premier League","esp.1":"La Liga","uefa.champions":"Champions League","usa.1":"MLS",
+  "esp.copa_del_rey":"Copa del Rey","esp.super_cup":"Spanish Super Cup",
+  "uefa.europa":"UEFA Europa League","uefa.super_cup":"UEFA Super Cup","fifa.cwc":"FIFA Club World Cup",
+  "fifa.friendly":"International Friendly","fifa.world":"FIFA World Cup","fifa.worldq.conmebol":"FIFA World Cup Qualifying CONMEBOL",
+  "fifa.worldq.concacaf":"FIFA World Cup Qualifying CONCACAF","conmebol.america":"Copa America",
+  "concacaf.gold":"CONCACAF Gold Cup","concacaf.nations.league":"CONCACAF Nations League"
+};
+const FUTURE_LEAGUES={
+  "La Liga":["esp.1"],"Premier League":["eng.1"],"Champions League":["uefa.champions"],"MLS":["usa.1"],
+  "Barcelona":["esp.1","uefa.champions","esp.copa_del_rey","esp.super_cup","uefa.europa","uefa.super_cup","fifa.cwc"],
+  "Venezuela":["fifa.friendly","fifa.world","fifa.worldq.conmebol","conmebol.america"],
+  "South America":["fifa.friendly","fifa.world","fifa.worldq.conmebol","conmebol.america"],
+  "USMNT":["fifa.friendly","fifa.world","fifa.worldq.concacaf","concacaf.gold","concacaf.nations.league"]
+};
+function futureState(category) {
+  if(!futureStates.has(category))futureStates.set(category,{items:[],time:0,running:null,error:false,used:false});
+  return futureStates.get(category);
+}
+function eventTime(e) { const time=Date.parse(e.starts_at||"");return Number.isFinite(time)?time:Infinity; }
+function futureOrder(a,b) {return eventDay(a).localeCompare(eventDay(b))||(eventTime(a)-eventTime(b))||a.title.localeCompare(b.title);}
+function publishedFuture(e) {
+  const day=eventDay(e);
+  return validDay(day)&&day>=todayKey()&&(eventTime(e)===Infinity||eventTime(e)>=Date.now()-15*60*1000);
+}
+function feedFixtures(category) {
+  return events.filter(e=>category==="Live"?e.status==="live":classify(e).includes(category))
+    .filter(e=>e.status==="live"||publishedFuture(e));
+}
+function competitionIdentity(e) {
+  if(e.espnLeague)return e.espnLeague;
+  const league=normalize(e.tournament?.name);
+  const exact=LOOKUP_LEAGUES[league]||STANDINGS_LEAGUES[competitionKey(e)];
+  if(exact)return exact;
+  if(/world cup.*qualif|qualif.*world cup/.test(league)) {
+    if(/conmebol|south america/.test(league))return "fifa.worldq.conmebol";
+    if(/concacaf|north america/.test(league))return "fifa.worldq.concacaf";
+  }
+  return competitionKey(e);
+}
+function correspondingFixture(a,b) {
+  if(!a||!b)return false;
+  if(a.id&&a.id===b.id)return true;
+  if(competitionIdentity(a)!==competitionIdentity(b))return false;
+  const ah=teamKey(a.teams?.home?.name),aa=teamKey(a.teams?.away?.name);
+  if(!ah||!aa||ah!==teamKey(b.teams?.home?.name)||aa!==teamKey(b.teams?.away?.name))return false;
+  const x=eventTime(a),y=eventTime(b);
+  if(Number.isFinite(x)&&Number.isFinite(y))return Math.abs(x-y)<=6*3600000;
+  return validDay(eventDay(a))&&eventDay(a)===eventDay(b);
+}
+function currentFeedMatch(fixture) {
+  if(showingSavedSchedule)return null;
+  const exact=events.find(e=>e.id===fixture.id);
+  if(exact)return exact;
+  const candidates=events.filter(e=>correspondingFixture(e,fixture));
+  return candidates.length===1?candidates[0]:null;
+}
+function espnSeasonFixture(raw,league,logoUrl) {
+  const comp=raw?.competitions?.[0],state=comp?.status?.type?.state;
+  if(!raw?.id||!comp||state!=="pre"||comp.status?.type?.completed||/postpon|cancel|abandon|suspend/i.test(comp.status?.type?.name||""))return null;
+  const makeTeam=side=>{
+    const t=comp.competitors?.find(c=>c.homeAway===side)?.team;
+    return t?.displayName?{name:t.displayName,logo:t.logo||t.logos?.[0]?.href||null}:null;
+  };
+  const home=makeTeam("home"),away=makeTeam("away"),date=raw.date||comp.date;
+  if(!home||!away||!Number.isFinite(Date.parse(date||"")))return null;
+  const timed=comp.timeValid!==false;
+  const out={id:"espn:"+league+":"+raw.id,title:home.name+" vs. "+away.name,sport:"football",status:"upcoming",
+    tournament:{name:FUTURE_COMPETITIONS[league],logo:logoUrl||null},teams:{home,away},
+    starts_at:timed?date:null,calendarDate:timed?calendarKey(new Date(date)):String(date).slice(0,10),calendarAllDay:!timed,
+    espnFixtureId:String(raw.id),espnLeague:league,source:"ESPN",venue:comp.venue?.fullName||"",
+    // The summary endpoint is authoritative for current score and odds.
+    espnCompetition:{competitors:comp.competitors,status:comp.status,odds:comp.odds}};
+  return classify(out).length&&publishedFuture(out)?out:null;
+}
+async function futureFeed(league,year,force) {
+  const key=league+":"+year,old=futureFeeds.get(key);
+  if(old?.running)return old.running;
+  if(!force&&old?.time&&Date.now()-old.time<FUTURE_CACHE_AGE)return old.items;
+  const holder=old||{items:[],time:0,running:null};
+  futureFeeds.set(key,holder);
+  holder.running=(async()=>{
+    try {
+      const response=await espnFetch(ESPN_SITE+league+"/scoreboard?dates="+year+"&limit=1000");
+      if(!Array.isArray(response.events))throw Error("Invalid season fixtures");
+      const logoUrl=response.leagues?.[0]?.logos?.[0]?.href;
+      holder.items=response.events.map(e=>espnSeasonFixture(e,league,logoUrl)).filter(Boolean);
+      holder.time=Date.now();return holder.items;
+    } finally {holder.running=null;}
+  })();
+  return holder.running;
+}
+function dedupeUpcoming(items,category) {
+  const result=[];
+  for(const e of items) {
+    if(!publishedFuture(e)||!classify(e).includes(category))continue;
+    if(!result.some(x=>correspondingFixture(x,e)))result.push(e);
+  }
+  return result.sort(futureOrder);
+}
+async function loadUpcomingFixtures(category=activeFilter,force=false) {
+  const leagues=FUTURE_LEAGUES[category];
+  if(!leagues)return;
+  const state=futureState(category);
+  // Only supplement leagues with no match-feed fixtures, or ones for which a
+  // future list is already visible. Keep the future list when a stream appears.
+  if(!state.used&&feedFixtures(category).length)return;
+  state.used=true;
+  if(state.running)return state.running;
+  if(!force&&state.time&&Date.now()-state.time<FUTURE_CACHE_AGE)return;
+  state.error=false;
+  const currentYear=new Date().getFullYear();
+  const task=async()=>{
+    const collected=[];let successes=0;
+    // Request calendar years (ESPN soccer does not accept date ranges).
+    for(const year of [currentYear,currentYear+1]) {
+      // Limit concurrent requests for national team and multi-competition views.
+      for(let i=0;i<leagues.length;i+=4) {
+        const results=await Promise.allSettled(leagues.slice(i,i+4).map(l=>futureFeed(l,year,force)));
+        for(const r of results)if(r.status==="fulfilled"){successes++;collected.push(...r.value);}
+      }
+      if(dedupeUpcoming(collected,category).length>=FUTURE_LIMIT)break;
+    }
+    let rows=dedupeUpcoming(collected,category);
+    // Reuse the same season-calendar source for published dates missing from ESPN.
+    if(rows.length<FUTURE_LIMIT) {
+      const now=new Date(),end=new Date(now.getFullYear()+1,now.getMonth(),now.getDate());
+      const from=calendarKey(now),to=calendarKey(end);
+      const cal=new URL(CALENDAR_API);
+      const calLeague={"La Liga":"la-liga","Premier League":"premier-league","Champions League":"champions-league","MLS":"mls","Barcelona":"la-liga,champions-league,copa-del-rey","Venezuela":"nations","South America":"nations","USMNT":"nations"}[category];
+      cal.searchParams.set("competition",calLeague);cal.searchParams.set("from",from);cal.searchParams.set("to",to);cal.searchParams.set("limit","1000");
+      try {
+        const data=await calendarFetch(cal);
+        if(!Array.isArray(data.events))throw Error("Invalid calendar");
+        successes++;
+        rows=dedupeUpcoming([...rows,...data.events.map(seasonEvent).filter(Boolean)],category);
+      } catch {
+        const saved=[];
+        for(let i=0;i<=12;i++)saved.push(...(readCalendarCache(calendarMonthKey(monthOffset(now,i)))?.events||[]));
+        rows=dedupeUpcoming([...rows,...saved],category);
+      }
+    }
+    // A network failure must not destroy previously retrieved fixtures.
+    if(successes||rows.length) {state.items=rows.slice(0,FUTURE_LIMIT);state.time=Date.now();}
+    else state.error=true;
+  };
+  state.running=task().catch(()=>{state.error=true;}).finally(()=>{
+    state.running=null;
+    if(activeFilter===category)renderMatches();
+  });
+  if(activeFilter===category)renderMatches();
+  return state.running;
+}
+function displayedFixtures(category) {
+  const near=feedFixtures(category);
+  if(category==="Live")return near;
+  const state=futureState(category);
+  if(!state.used)return near;
+  // Prioritize fresh match-feed events, preserving the known ESPN identity for
+  // future cards that later gain a match-feed listing.
+  const result=[...near];
+  for(const e of state.items) {
+    if(!publishedFuture(e))continue;
+    const i=result.findIndex(x=>correspondingFixture(x,e));
+    if(i<0)result.push(e);
+    else if(e.espnFixtureId)result[i]={...e,...result[i],source:"Sportsbite",espnFixtureId:e.espnFixtureId,espnLeague:e.espnLeague,espnCompetition:e.espnCompetition};
+  }
+  return result.sort(futureOrder);
 }
 
 const standingsStates=new Map();
@@ -1681,7 +1882,7 @@ document.addEventListener("touchend",e=>{
 document.addEventListener("touchcancel",()=>{matchSwipe=null;},{passive:true});
 let factsGeneration=0, factsLookup=null, factsRunning=null, factsData=null, factsInjury=null, factsTime=0, factsError="";
 let factsLastAttempt=0, factsInjuryTime=0;
-function resetFacts() { factsGeneration++;factsLookup=null;factsRunning=null;factsData=null;factsInjury=null;factsTime=0;factsError="";factsLastAttempt=0;factsInjuryTime=0;matchSwipe=null;suppressFactClickUntil=0;showMatchFactPage(0,false); }
+function resetFacts() { factsGeneration++;factsLookup=null;factsRunning=null;factsData=null;factsInjury=null;factsTime=0;factsError="";factsLastAttempt=0;factsInjuryTime=0;matchSwipe=null;suppressFactClickUntil=0;clearTimeout(predictionTimer);predictionTimer=null;predictionAnimating=false;predictionFadeIn=false;showMatchFactPage(0,false); }
 function makeFactSection(target,title) {
   const section=element("section","fact-section"), body=element("div","fact-body");
   section.append(element("h3","",title),body);target.append(section);return body;
@@ -1701,7 +1902,7 @@ function timelineRows(data) {
 }
 function renderRosters(body,data,starters,phase) {
   const teams=(data?.rosters||[]).filter(r=>Array.isArray(r.roster)&&r.roster.length);
-  if(!teams.length) {emptyFact(body,phase==="pre"?"Not published yet. Check closer to kickoff.":"No lineup data reported for this match.");return;}
+  if(!teams.length) {emptyFact(body,phase==="pre"||!phase?"Lineups aren’t available yet. Check back closer to kickoff.":"No lineup data reported for this match.");return;}
   const grid=element("div","roster-grid");
   [...teams].sort((a,b)=>(a.homeAway==="home"?0:1)-(b.homeAway==="home"?0:1)).forEach(team=>{
     const col=element("div","roster-team"),players=team.roster.filter(p=>p.starter===starters);
@@ -1721,7 +1922,7 @@ function renderRosters(body,data,starters,phase) {
 }
 function renderInjuries(body) {
   const teams=factsInjury;
-  if(!teams) {emptyFact(body,"Injury reports are not available from the source for this match.");return;}
+  if(!teams) {emptyFact(body,"Injury reports aren’t available yet.");return;}
   const grid=element("div","roster-grid");
   for(const t of teams) {
     const col=element("div","roster-team");col.append(element("h4","",t.name));
@@ -1754,25 +1955,69 @@ function readOdds(odds,side) {
   if(raw==null||raw==="") return null;
   const n=Number(raw);return Number.isFinite(n)&&(n>=100||n<=-100)?n:null;
 }
+// Predictions are a local, no-stakes guess. Do not change the selection when
+// data refreshes or when the same fixture is reopened.
+const PREDICTION_STORAGE="juan.soccer.predictions.v1";
+let predictionAnimating=false, predictionFadeIn=false, predictionTimer=null;
+const predictions=new Map();
+try {
+  const saved=JSON.parse(localStorage.getItem(PREDICTION_STORAGE)||"[]");
+  if(Array.isArray(saved))for(const entry of saved.slice(-200))if(Array.isArray(entry)&&typeof entry[0]==="string"&&[0,1,2].includes(entry[1]))predictions.set(entry[0],entry[1]);
+} catch {}
+function predictionKey(e) {
+  return [competitionIdentity(e),teamKey(e.teams?.home?.name),teamKey(e.teams?.away?.name),eventDay(e)].join("|");
+}
+function recordPrediction(key,index,grid) {
+  if(!selectedMatch||predictions.has(key)||predictionAnimating)return;
+  predictions.set(key,index);
+  try{localStorage.setItem(PREDICTION_STORAGE,JSON.stringify([...predictions].slice(-200)));}catch{}
+  predictionAnimating=true;
+  grid.classList.add("prediction-fade-out");
+  const generation=factsGeneration;
+  predictionTimer=setTimeout(()=>{
+    if(generation!==factsGeneration||!selectedMatch)return;
+    predictionAnimating=false;predictionFadeIn=true;predictionTimer=null;
+    renderMatchFacts();
+  },120);
+}
 function renderOdds(body,data,phase) {
   const odds=data?.pickcenter?.[0]||factsLookup?.competition?.odds?.[0];
   const lines=["home","draw","away"].map(s=>readOdds(odds,s));
-  if(!lines.some(n=>n!=null)) {emptyFact(body,"No odds or prediction data available for this match.");return;}
+  const available=lines.some(n=>n!=null);
   const raw=lines.map(n=>n==null?null:n>0?100/(n+100):(-n)/(-n+100));
   const sum=raw.every(n=>n!=null)?raw.reduce((a,b)=>a+b,0):0;
   const labels=[selectedMatch.teams?.home?.name||"Home","Draw",selectedMatch.teams?.away?.name||"Away"];
-  const grid=element("div","odds-grid");
+  const key=predictionKey(selectedMatch),choice=predictions.get(key),revealed=choice!==undefined;
+  const grid=element("div","odds-grid"+(revealed&&predictionFadeIn?" prediction-fade-in":""));
+  predictionFadeIn=false;
+  if(!revealed) {
+    grid.setAttribute("role","group");
+    grid.setAttribute("aria-label","Choose your predicted match outcome");
+    labels.forEach((label,i)=>{
+      const b=element("button","odds-cell prediction-option",label);
+      b.setAttribute("type","button"); b.setAttribute("aria-label",label==="Draw"?"Predict a draw":"Predict "+label+" to win");
+      b.onclick=()=>recordPrediction(key,i,grid);grid.append(b);
+    });
+    body.append(grid);
+    return;
+  }
+  grid.setAttribute("aria-label","Odds and your prediction");
   lines.forEach((n,i)=>{
-    const cell=element("div","odds-cell");cell.append(element("div","",labels[i]),element("strong","",n==null?"—":n>0?"+"+n:String(n)));
+    const cell=element("div","odds-cell"+(i===choice?" prediction-selected":""));
+    if(i===choice)cell.setAttribute("aria-label",labels[i]+", your prediction");
+    cell.append(element("div","",labels[i]),element("strong","",n==null?"—":n>0?"+"+n:String(n)));
     if(sum)cell.append(element("small","","≈ "+Math.round(100*raw[i]/sum)+"%"));
     grid.append(cell);
   });
-  body.append(grid,element("p","facts-source", (odds.provider?.displayName||odds.provider?.name||"ESPN")+" · "+(phase==="pre"?"Reported pre-match odds":"Last reported odds (may be pre-match)")+(sum?" · Implied chances normalized from odds, not guaranteed predictions.":".")));
+  body.append(grid);
+  if(!available){emptyFact(body,"Odds aren’t available yet. Check back closer to kickoff.");return;}
+  body.append(element("p","facts-source", (odds?.provider?.displayName||odds?.provider?.name||"ESPN")+" · "+(phase==="pre"?"Reported pre-match odds":"Last reported odds (may be pre-match)")+(sum?" · Implied chances normalized from odds, not guaranteed predictions.":".")));
 }
 function renderMatchFacts() {
   if(!selectedMatch) return;
   const score=document.getElementById("factScore"), timelinePage=document.getElementById("matchPanel1"),lineupPage=document.getElementById("matchPanel2"),oddsPage=document.getElementById("matchPanel3");
-  for(const panel of [score,timelinePage,lineupPage,oddsPage])panel.replaceChildren();
+  for(const panel of [score,timelinePage,lineupPage])panel.replaceChildren();
+  if(!predictionAnimating)oddsPage.replaceChildren();
   const data=factsData,comp=data?.header?.competitions?.[0]||factsLookup?.competition,phase=comp?.status?.type?.state||"";
   {
     const h=comp?.competitors?.find(c=>c.homeAway==="home"),a=comp?.competitors?.find(c=>c.homeAway==="away");
@@ -1785,7 +2030,7 @@ function renderMatchFacts() {
     };
     const scoreText=phase==="pre"||h?.score==null||a?.score==null?"vs":String(h.score)+" – "+String(a.score);
     line.append(teamBlock(h,selectedMatch.teams?.home),element("strong","",scoreText),teamBlock(a,selectedMatch.teams?.away));
-    score.append(line,element("div","fact-meta",comp?.status?.type?.shortDetail||comp?.status?.type?.description||selectedMatch.status||"Score unavailable"));
+    score.append(line,element("div","fact-meta",comp?.status?.type?.shortDetail||comp?.status?.type?.description||(selectedMatch.status==="upcoming"?"Scheduled":selectedMatch.status)||"Score not available yet."));
   }
   document.getElementById("matchFactsStatus").textContent=factsError||(factsTime?"Match facts by ESPN · Retrieved "+new Date(factsTime).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Loading match facts…");
   const timeline=makeFactSection(timelinePage,"Match timeline");
@@ -1800,7 +2045,7 @@ function renderMatchFacts() {
   renderRosters(makeFactSection(lineupPage,"Starting lineups"),data,true,phase);
   renderRosters(makeFactSection(lineupPage,"Substitutes"),data,false,phase);
   renderInjuries(makeFactSection(lineupPage,"Injured players"));
-  renderOdds(makeFactSection(oddsPage,"Game predictions & odds"),data,phase);
+  if(!predictionAnimating)renderOdds(makeFactSection(oddsPage,"Game predictions & odds"),data,phase);
 }
 async function loadMatchFacts(force=false) {
   if(!selectedMatch) return;
