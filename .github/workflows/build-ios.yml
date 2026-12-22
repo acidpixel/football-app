@@ -112,7 +112,7 @@ jobs:
                   INFOPLIST_KEY_UILaunchScreen_Generation: YES
                   INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
                   MARKETING_VERSION: "2.0"
-                  CURRENT_PROJECT_VERSION: "2"
+                  CURRENT_PROJECT_VERSION: "3"
                   SWIFT_VERSION: "5.0"
                   TARGETED_DEVICE_FAMILY: "1"
                   ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
